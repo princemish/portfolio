@@ -1,0 +1,491 @@
+// React.createElement keeps this page runnable without a JSX build step.
+const h = React.createElement;
+// Resume-backed project details and skills, followed by areas of ongoing focus.
+const projects = [
+  {
+    id: "01",
+    kind: "one",
+    label: "Machine learning / Web app",
+    mark: "ML",
+    title: "Multiple Disease Prediction",
+    description:
+      "A Streamlit and Python application using trained models to explore predictions for diabetes, heart disease and Parkinson's disease.",
+    stack: ["Python", "Streamlit", "SVM", "Logistic regression"],
+  },
+  {
+    id: "02",
+    kind: "two",
+    label: "Web application / Management",
+    mark: "HM",
+    title: "Hostel Management System",
+    description:
+      "A web application for room requests and administration, including student records, complaints and payments.",
+    stack: ["PHP", "MySQL", "Apache", "phpMyAdmin"],
+  },
+];
+const resumeSkills = [
+  "Java",
+  "Spring Boot",
+  "SQL",
+  "HTML",
+  "CSS",
+  "Git",
+  "Python",
+  "PHP",
+  "MySQL",
+  "Apache",
+  "phpMyAdmin",
+  "Streamlit",
+  "PostgreSQL",
+];
+const focusGroups = [
+  {
+    title: "Frontend",
+    description: "Interfaces that work well across devices and for everyone.",
+    items: [
+      "Responsive HTML & CSS",
+      "Accessibility",
+      "JavaScript & DOM",
+      "Async JS & fetch",
+      "TypeScript",
+      "React, hooks & routing",
+      "Next.js & SSR",
+      "Tailwind CSS",
+    ],
+  },
+  {
+    title: "Backend & data",
+    description: "The services, storage and safeguards behind an application.",
+    items: [
+      "Node.js & Express",
+      "REST APIs",
+      "API validation & security",
+      "Testing & debugging",
+      "PostgreSQL & schema design",
+      "Prisma & migrations",
+      "MongoDB & Mongoose",
+      "Authentication & authorization",
+      "WebSockets",
+    ],
+  },
+  {
+    title: "Delivery & systems",
+    description: "From local development to reliable deployment.",
+    items: [
+      "Git & GitHub workflows",
+      "Linux & networking",
+      "Docker & Compose",
+      "GitHub Actions & CI/CD",
+      "AWS & cloud deployment",
+      "Caching & monitoring",
+      "System design (LLD/HLD)",
+    ],
+  },
+  {
+    title: "AI applications",
+    description:
+      "Connecting language models to useful, responsible product experiences.",
+    items: [
+      "Generative AI",
+      "LLM APIs & streaming",
+      "Prompt design & evaluation",
+      "RAG & retrieval",
+      "Embeddings & vector databases",
+      "Tool calling",
+      "AI application safety",
+    ],
+  },
+  {
+    title: "Engineering foundations",
+    description: "Patterns and problem-solving that support the whole stack.",
+    items: [
+      "OOP & design patterns",
+      "Concurrency",
+      "Data structures & algorithms",
+    ],
+  },
+];
+/* Shared helpers render technology chips and section headings. */
+const chips = (items) =>
+  h(
+    "div",
+    { className: "chips" },
+    items.map((item) => h("span", { key: item }, item)),
+  );
+const sectionHeading = (number, title, description) =>
+  h(
+    "div",
+    { className: "section-head" },
+    h(
+      "div",
+      null,
+      h("div", { className: "eyebrow" }, number),
+      h("h2", null, title),
+    ),
+    h("p", null, description),
+  );
+/* ProjectCard presents one project from the data above. */
+function ProjectCard({ project }) {
+  return h(
+    "article",
+    { className: "project" },
+    h(
+      "div",
+      { className: "preview " + project.kind, "aria-hidden": true },
+      h("span", { className: "preview-tag" }, project.label),
+      h("span", { className: "preview-number" }, project.id),
+      h("div", { className: "preview-icon" }, project.mark),
+    ),
+    h(
+      "div",
+      { className: "project-body" },
+      h(
+        "div",
+        { className: "project-meta" },
+        project.id + " / SELECTED PROJECT",
+      ),
+      h("h3", null, project.title),
+      h("p", null, project.description),
+      chips(project.stack),
+    ),
+  );
+}
+/* Page sections follow in display order: navigation, hero, work, about, skills, contact, footer. */
+/* Skills preview is available on hover and keyboard focus; the link still opens the full section. */
+function SkillsMenu() {
+  return h(
+    "div",
+    { className: "skills-menu" },
+    h("a", { href: "#skills" }, "Skills"),
+    h(
+      "div",
+      { className: "skills-preview", "aria-hidden": true },
+      h("span", { className: "preview-kicker" }, "ON MY RESUME"),
+      h("p", null, resumeSkills.join(" · ")),
+      h("span", { className: "preview-kicker" }, "PROJECT EXPERIENCE"),
+      h("p", null, "AI / Machine learning · Python"),
+      h("span", { className: "preview-kicker" }, "AREAS TO EXPLORE"),
+      h("p", null, "React · Node.js · LLM APIs · RAG"),
+      h("span", { className: "preview-link" }, "Explore skills →"),
+    ),
+  );
+}
+function Header() {
+  return h(
+    "header",
+    { className: "wrap nav" },
+    h(
+      "a",
+      { href: "#top", className: "logo", "aria-label": "Prince Mishra home" },
+      "PM",
+      h("span", null, "."),
+    ),
+    h(
+      "nav",
+      { className: "navlinks", "aria-label": "Main navigation" },
+      h("a", { href: "#work" }, "Work"),
+      h("a", { href: "#about" }, "About"),
+      h(SkillsMenu),
+    ),
+    h(
+      "a",
+      { className: "nav-cta", href: "#contact" },
+      "Let's talk",
+      h("span", null, "↗"),
+    ),
+  );
+}
+/* A pointer-following glow is decorative; reduced-motion users keep the static version. */
+function moveHeroGlow(event) {
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const visual = event.currentTarget;
+  const bounds = visual.getBoundingClientRect();
+  visual.style.setProperty(
+    "--glow-x",
+    `${((event.clientX - bounds.left) / bounds.width) * 100}%`,
+  );
+  visual.style.setProperty(
+    "--glow-y",
+    `${((event.clientY - bounds.top) / bounds.height) * 100}%`,
+  );
+}
+function resetHeroGlow(event) {
+  event.currentTarget.style.removeProperty("--glow-x");
+  event.currentTarget.style.removeProperty("--glow-y");
+}
+function Hero() {
+  return h(
+    "section",
+    { className: "wrap hero" },
+    h(
+      "div",
+      null,
+      h("div", { className: "status" }, "Open to full-time opportunities"),
+      h(
+        "h1",
+        null,
+        "Building ideas into ",
+        h("em", null, "digital experiences."),
+      ),
+      h(
+        "p",
+        { className: "lead" },
+        "Hi, I'm Prince Mishra — an MCA graduate and aspiring full-stack developer, bringing curiosity and a practical mindset to software built for people.",
+      ),
+      h(
+        "div",
+        { className: "actions" },
+        h("a", { className: "button", href: "#work" }, "Explore my work", " ↘"),
+        h(
+          "a",
+          {
+            className: "button secondary",
+            href: "Prince%20resume.pdf",
+            target: "_blank",
+            rel: "noopener",
+          },
+          "View resume",
+          " ↗",
+        ),
+      ),
+      h(
+        "div",
+        { className: "hero-foot" },
+        "Based in Mumbai, India  •  Full-stack focus",
+      ),
+    ),
+    h(
+      "div",
+      {
+        className: "visual",
+        "aria-hidden": true,
+        onPointerMove: moveHeroGlow,
+        onPointerLeave: resetHeroGlow,
+      },
+      h("div", { className: "visual-label one" }, "✳  CODE WITH PURPOSE"),
+      h(
+        "div",
+        { className: "orbit" },
+        h("div", { className: "monogram" }, "PM"),
+      ),
+      h("div", { className: "visual-label two" }, "IDEAS → INTERFACES"),
+    ),
+  );
+}
+function Work() {
+  return h(
+    "section",
+    { id: "work", className: "wrap section" },
+    sectionHeading(
+      "01 / SELECTED WORK",
+      "Ideas made real.",
+      "A selection of projects that bring together problem-solving, data and practical web development.",
+    ),
+    h(
+      "div",
+      { className: "projects" },
+      projects.map((project) => h(ProjectCard, { key: project.id, project })),
+    ),
+  );
+}
+function About() {
+  return h(
+    "section",
+    { id: "about", className: "wrap section about" },
+    h(
+      "div",
+      null,
+      h("div", { className: "eyebrow" }, "02 / ABOUT ME"),
+      h(
+        "h2",
+        null,
+        "Curious by nature. ",
+        h("span", { className: "accent" }, "Builder by choice."),
+      ),
+      h(
+        "p",
+        { className: "about-copy" },
+        "I'm Prince, a software enthusiast who enjoys learning, solving problems and turning ideas into useful applications. I'm looking for a full-time software role where I can contribute and grow.",
+      ),
+      h(
+        "a",
+        {
+          className: "textlink",
+          href: "Prince%20resume.pdf",
+          target: "_blank",
+          rel: "noopener",
+        },
+        "More in my resume ↗",
+      ),
+    ),
+    h(
+      "div",
+      null,
+      h(
+        "div",
+        { className: "detail" },
+        h("small", null, "Education / 2025"),
+        h("h3", null, "Master of Computer Application"),
+        h("p", null, "Mumbai University · TIMSCDR"),
+      ),
+      h(
+        "div",
+        { className: "detail" },
+        h("small", null, "Certifications"),
+        h("h3", null, "Learning in practice"),
+        h(
+          "p",
+          null,
+          "PostgreSQL training — Spoken Tutorial, IIT Bombay. Java (Basic) — HackerRank.",
+        ),
+      ),
+      h(
+        "div",
+        { className: "detail" },
+        h("small", null, "Beyond code"),
+        h("h3", null, "Community & collaboration"),
+        h("p", null, "Student event organizing and volunteering with DLLE."),
+      ),
+    ),
+  );
+}
+function Skills() {
+  return h(
+    "section",
+    { id: "skills", className: "wrap section" },
+    sectionHeading(
+      "03 / TOOLKIT",
+      "Always learning.",
+      "A foundation from my resume, alongside areas of focus for the wider full-stack journey.",
+    ),
+    h(
+      "div",
+      { className: "skill-grid" },
+      h(
+        "div",
+        { className: "skill-box" },
+        h("div", { className: "eyebrow" }, "FOUNDATION"),
+        h("h3", null, "Skills on my resume"),
+        h("p", null, "Languages, databases and tools I've worked with."),
+        chips(resumeSkills),
+        h(
+          "p",
+          { className: "skill-note" },
+          "AI / machine learning: explored through the Multiple Disease Prediction project using Python, SVM and logistic regression.",
+        ),
+      ),
+      h(
+        "div",
+        { className: "skill-box" },
+        h("div", { className: "eyebrow" }, "GROWTH"),
+        h("h3", null, "Full-stack + AI focus areas"),
+        h(
+          "p",
+          null,
+          "Areas to explore and develop further across frontend, backend and AI applications.",
+        ),
+        focusGroups.map((group) =>
+          h(
+            "div",
+            { className: "focus-group", key: group.title },
+            h("h4", null, group.title),
+            h("p", null, group.description),
+            chips(group.items),
+          ),
+        ),
+      ),
+    ),
+  );
+}
+function Contact() {
+  return h(
+    "section",
+    { id: "contact", className: "wrap contact" },
+    h(
+      "div",
+      null,
+      h("div", { className: "eyebrow" }, "04 / LET'S CONNECT"),
+      h("h2", null, "Have an idea? ", h("br"), "Let's talk."),
+      h(
+        "p",
+        null,
+        "I'm open to full-time software opportunities and conversations about building useful things.",
+      ),
+    ),
+    h(
+      "a",
+      { className: "button", href: "mailto:pm7264947259@gmail.com" },
+      "Email me",
+      " ↗",
+    ),
+  );
+}
+/* Set this to the owner's Buy Me a Coffee profile URL when available. */
+const coffeeUrl = "https://buymeacoffee.com/princemishra";
+function Support() {
+  return h(
+    "section",
+    { className: "wrap support" },
+    h("div", { className: "support-icon", "aria-hidden": true }, "☕"),
+    h(
+      "div",
+      null,
+      h("span", { className: "eyebrow" }, "A LITTLE SUPPORT"),
+      h("h3", null, "Buy me a coffee"),
+      h("p", null, "Enjoy my work? You can support what I build."),
+    ),
+    coffeeUrl
+      ? h(
+          "a",
+          {
+            className: "support-link",
+            href: coffeeUrl,
+            target: "_blank",
+            rel: "noopener noreferrer",
+          },
+          "Buy me a coffee ↗",
+        )
+      : h("span", { className: "support-pending" }, "Link coming soon"),
+  );
+}
+function Footer() {
+  return h(
+    "footer",
+    { className: "wrap footer" },
+    h(
+      "span",
+      null,
+      "© " + new Date().getFullYear() + " Prince Mishra. Built with curiosity.",
+    ),
+    h(
+      "div",
+      { className: "footer-links" },
+      h("a", { href: "mailto:pm7264947259@gmail.com" }, "Email"),
+      h(
+        "a",
+        { href: "Prince%20resume.pdf", target: "_blank", rel: "noopener" },
+        "Resume ↗",
+      ),
+      h("a", { href: "#top" }, "Back to top ↑"),
+    ),
+  );
+}
+function App() {
+  return h(
+    React.Fragment,
+    null,
+    h(Header),
+    h(
+      "main",
+      { id: "top" },
+      h(Hero),
+      h(Work),
+      h(About),
+      h(Skills),
+      h(Contact),
+      h(Support),
+    ),
+    h(Footer),
+  );
+}
+ReactDOM.createRoot(document.getElementById("root")).render(h(App));
