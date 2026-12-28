@@ -273,6 +273,16 @@ function Hero() {
   );
 }
 function Work() {
+  const [filter, setFilter] = React.useState("all");
+  const filters = [
+    { id: "all", label: "All work" },
+    { id: "01", label: "AI / ML" },
+    { id: "02", label: "Management" },
+  ];
+  const visibleProjects =
+    filter === "all"
+      ? projects
+      : projects.filter((project) => project.id === filter);
   return h(
     "section",
     { id: "work", className: "wrap section" },
@@ -283,8 +293,31 @@ function Work() {
     ),
     h(
       "div",
+      {
+        className: "project-filters",
+        role: "group",
+        "aria-label": "Filter projects",
+      },
+      filters.map(({ id, label }) =>
+        h(
+          "button",
+          {
+            key: id,
+            type: "button",
+            className: filter === id ? "is-active" : "",
+            "aria-pressed": filter === id,
+            onClick: () => setFilter(id),
+          },
+          label,
+        ),
+      ),
+    ),
+    h(
+      "div",
       { className: "projects" },
-      projects.map((project) => h(ProjectCard, { key: project.id, project })),
+      visibleProjects.map((project) =>
+        h(ProjectCard, { key: project.id, project }),
+      ),
     ),
   );
 }
@@ -470,10 +503,84 @@ function Footer() {
     ),
   );
 }
+/* Social profiles for staying connected. */
+const socialLinks = [
+  {
+    label: "LinkedIn",
+    handle: "princemishra27",
+    href: "https://www.linkedin.com/in/princemishra27/",
+  },
+  {
+    label: "Instagram",
+    handle: "@itz._prince.mishra",
+    href: "https://www.instagram.com/itz._prince.mishra/",
+  },
+  {
+    label: "X",
+    handle: "@PrinceMishra27",
+    href: "https://x.com/PrinceMishra27",
+  },
+  {
+    label: "GitHub",
+    handle: "@princemish",
+    href: "https://github.com/princemish",
+  },
+];
+function SocialLinks() {
+  return h(
+    "section",
+    { className: "wrap socials" },
+    h("div", { className: "eyebrow" }, "CONNECT ELSEWHERE"),
+    h(
+      "nav",
+      { className: "social-links", "aria-label": "Social profiles" },
+      socialLinks.map(({ label, handle, href }) =>
+        h(
+          "a",
+          { key: label, href, target: "_blank", rel: "noopener noreferrer" },
+          h(
+            "span",
+            { className: "social-mark", "aria-hidden": true },
+            { LinkedIn: "in", Instagram: "IG", X: "X", GitHub: "GH" }[label],
+          ),
+          h(
+            "span",
+            { className: "social-copy" },
+            h("strong", null, label),
+            h("small", null, handle),
+          ),
+          h("span", { className: "social-arrow", "aria-hidden": true }, "↗"),
+        ),
+      ),
+    ),
+  );
+}
+/* A slim guide tracks reading progress without affecting navigation. */ function ReadingProgress() {
+  const [progress, setProgress] = React.useState(0);
+  React.useEffect(() => {
+    const update = () => {
+      const max = document.documentElement.scrollHeight - window.innerHeight;
+      setProgress(max > 0 ? Math.min(1, Math.max(0, window.scrollY / max)) : 0);
+    };
+    update();
+    window.addEventListener("scroll", update, { passive: true });
+    window.addEventListener("resize", update);
+    return () => {
+      window.removeEventListener("scroll", update);
+      window.removeEventListener("resize", update);
+    };
+  }, []);
+  return h(
+    "div",
+    { className: "reading-progress", "aria-hidden": true },
+    h("span", { style: { transform: "scaleX(" + progress + ")" } }),
+  );
+}
 function App() {
   return h(
     React.Fragment,
     null,
+    h(ReadingProgress),
     h(Header),
     h(
       "main",
@@ -483,6 +590,7 @@ function App() {
       h(About),
       h(Skills),
       h(Contact),
+      h(SocialLinks),
       h(Support),
     ),
     h(Footer),
