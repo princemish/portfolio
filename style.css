@@ -743,3 +743,28 @@ header {
     grid-column: 1 / -1;
   }
 }
+/* Animate the elliptical rings only when motion is allowed. */
+@media (prefers-reduced-motion: no-preference) {
+  .orbit::before {
+    animation: orbit-clockwise 14s linear infinite;
+  }
+  .orbit::after {
+    animation: orbit-counterclockwise 18s linear infinite;
+  }
+}
+@keyframes orbit-clockwise {
+  from {
+    transform: rotate(-23deg) scaleY(0.63);
+  }
+  to {
+    transform: rotate(337deg) scaleY(0.63);
+  }
+}
+@keyframes orbit-counterclockwise {
+  from {
+    transform: rotate(33deg) scaleY(0.63);
+  }
+  to {
+    transform: rotate(-327deg) scaleY(0.63);
+  }
+}
