@@ -253,176 +253,6 @@ function resetHeroGlow(event) {
   event.currentTarget.style.removeProperty("--glow-x");
   event.currentTarget.style.removeProperty("--glow-y");
 }
-// Pick once per page load, independently for each visitor. Hash links keep the current song.
-const soundtrack = [
-  { id: "O1RAUOLTzBc", title: "Vailiyaan de Sardaar", artist: "Jasmine Sandlas" },
-  {
-    id: "BPZkZpGMpXA",
-    title: "Tu Mil Jaaye",
-    artist: "KING · Ed Sheeran",
-    intro: 10, introEnd: 30, rap: 144, end: 163,
-  },
-];
-function pickTrack() {
-  const key = "prince.portfolio.nextTrack";
-  try {
-    const index = localStorage.getItem(key) === "1" ? 1 : 0;
-    localStorage.setItem(key, String(1 - index));
-    return soundtrack[index];
-  } catch {
-    return soundtrack[0];
-  }
-}
-const track = pickTrack();
-
-function Soundtrack() {
-  const frame = React.useRef(null);
-  const player = React.useRef(null);
-  const [playing, setPlaying] = React.useState(false);
-  const [ready, setReady] = React.useState(false);
-  const [slow, setSlow] = React.useState(false);
-  const [failed, setFailed] = React.useState(location.protocol === "file:");
-  const [closed, setClosed] = React.useState(false);
-  const params = new URLSearchParams({
-    enablejsapi: 1, playsinline: 1, rel: 0, origin: location.origin,
-  });
-  if (track.rap) {
-    params.set("start", track.intro);
-    params.set("end", track.end);
-  }
-
-  React.useEffect(() => {
-    if (closed || failed) return;
-    const video = frame.current;
-    const slowTimer = setTimeout(() => setSlow(true), 12000);
-    let active = true, visible = false, waiting = true, requested = false;
-    let timer, skipping = false;
-    const maybeStart = () => {
-      if (visible && !document.hidden && player.current && waiting && !requested) {
-        requested = true;
-        player.current.playVideo();
-      }
-    };
-    const gesture = (event) => {
-      if (event.target.closest("button, a, input, textarea, select, [contenteditable]")) return;
-      if (event.type === "keydown" && (event.repeat || !["Enter", " "].includes(event.key))) return;
-      if (waiting) {
-        requested = false;
-        maybeStart();
-      }
-    };
-    const observer = new IntersectionObserver(([entry]) => {
-      visible = entry.intersectionRatio > 0.5;
-      maybeStart();
-    }, { threshold: [0, 0.51, 1] });
-    observer.observe(video);
-    document.addEventListener("visibilitychange", maybeStart);
-    document.addEventListener("click", gesture);
-    document.addEventListener("keydown", gesture);
-
-    // Use the same player for both excerpts, so only one video can play.
-    const connect = () => {
-      if (!active) return;
-      new window.YT.Player(video, {
-        events: {
-          onReady({ target }) {
-            if (!active) return;
-            clearTimeout(slowTimer);
-            setSlow(false);
-            player.current = target;
-            target.setVolume(30);
-            setReady(true);
-            maybeStart();
-          },
-          onStateChange({ data, target }) {
-            if (!active) return;
-            clearInterval(timer);
-            if (data === 1 || data === 2 || data === 0) {
-              waiting = false;
-              setPlaying(data === 1);
-            }
-            if (data === 1 && track.rap) {
-              timer = setInterval(() => {
-                const time = target.getCurrentTime();
-                if (time < track.introEnd || time >= track.rap - 2) skipping = false;
-                if (!skipping && time >= track.introEnd && time < track.rap - 2) {
-                  skipping = true;
-                  target.seekTo(track.rap, true);
-                } else if (time >= track.end) {
-                  clearInterval(timer);
-                  target.pauseVideo();
-                }
-              }, 180);
-            }
-          },
-          onError({ data }) {
-            if (!active) return;
-            console.warn("YouTube playback unavailable", data);
-            setFailed(true);
-          },
-        },
-      });
-    };
-    if (window.YT?.Player) connect();
-    else {
-      window.onYouTubeIframeAPIReady = connect;
-      if (!document.getElementById("music-api")) {
-        const script = document.createElement("script");
-        script.id = "music-api";
-        script.src = "https://www.youtube.com/iframe_api";
-        document.head.append(script);
-      }
-    }
-    return () => {
-      active = false;
-      clearTimeout(slowTimer);
-      clearInterval(timer);
-      observer.disconnect();
-      document.removeEventListener("visibilitychange", maybeStart);
-      document.removeEventListener("click", gesture);
-      document.removeEventListener("keydown", gesture);
-      if (window.onYouTubeIframeAPIReady === connect) delete window.onYouTubeIframeAPIReady;
-      player.current = null;
-    };
-  }, [closed, failed]);
-  const toggle = () => {
-    const current = player.current;
-    if (!current) return;
-    if (playing) current.pauseVideo();
-    else {
-      if (current.getPlayerState() === 0 || (track.end && current.getCurrentTime() >= track.end - 0.2)) {
-        current.seekTo(track.intro || 0, true);
-      }
-      current.playVideo();
-    }
-  };
-  return h(
-    "aside", { className: "soundtrack", "aria-label": "Portfolio music" },
-    h("div", { className: "track-info" },
-      h("div", { className: "track-copy" },
-        h("span", null, track.artist),
-        h("strong", null, track.title),
-      ),
-      !closed && ready && !failed && h("button", {
-        className: "track-toggle", type: "button", onClick: toggle,
-        "aria-label": (playing ? "Pause " : "Play ") + track.title,
-      }, playing ? "Pause" : "Play"),
-      h("button", {
-        className: "track-close", type: "button",
-        "aria-label": closed ? "Open music player" : "Close music player",
-        onClick: () => { setReady(false); setSlow(false); setPlaying(false); setClosed(!closed); },
-      }, closed ? "♫" : "×"),
-    ),
-    !closed && (failed || slow) && h("a", { className: "track-link", href: "https://www.youtube.com/watch?v=" + track.id +
-          (track.rap ? "&t=" + track.rap : ""), target: "_blank", rel: "noopener" }, "Open on YouTube ↗"),
-    !closed && !failed && h("iframe", {
-          ref: frame, title: track.title + " — " + track.artist,
-          src: "https://www.youtube.com/embed/" + track.id + "?" + params,
-          allow: "autoplay; encrypted-media; picture-in-picture; fullscreen",
-          referrerPolicy: "strict-origin-when-cross-origin",
-        }),
-  );
-}
 function Hero() {
   return h(
     "section",
@@ -437,7 +267,6 @@ function Hero() {
         "Building ideas into ",
         h("em", null, "digital experiences."),
       ),
-      h(Soundtrack),
       h(
         "p",
         { className: "lead" },
@@ -787,7 +616,59 @@ function SocialLinks() {
     h("span", { style: { transform: "scaleX(" + progress + ")" } }),
   );
 }
+// Local audio paths in visit order. Empty entries are skipped without making requests.
+const backgroundMusic = {
+  vailiyaanDeSardaar: "",
+  tuMilJaaye: "",
+  ezEz: "",
+};
+
+function startBackgroundMusic() {
+  const tracks = Object.values(backgroundMusic).filter(Boolean);
+  if (!tracks.length) return;
+
+  let index = 0;
+  try {
+    const key = "prince.portfolio.nextAudio";
+    const saved = Number(localStorage.getItem(key));
+    if (Number.isInteger(saved) && tracks[saved]) index = saved;
+    localStorage.setItem(key, String((index + 1) % tracks.length));
+  } catch {
+    // Private browsing may disable storage. The first track still works.
+  }
+
+  const audio = new Audio(tracks[index]);
+  audio.volume = 0.3;
+  const gestures = ["click", "touchend", "keydown"];
+  let disposed = false;
+
+  function stopWaiting() {
+    document.removeEventListener("visibilitychange", play);
+    gestures.forEach(type => document.removeEventListener(type, play, true));
+  }
+
+  function play() {
+    if (disposed || document.hidden) return;
+    stopWaiting();
+    audio.play().catch(error => {
+      if (!disposed && error.name === "NotAllowedError") {
+        // Retry inside a user gesture when the browser blocks audible autoplay.
+        gestures.forEach(type => document.addEventListener(type, play, true));
+      }
+    });
+  }
+
+  if (document.hidden) document.addEventListener("visibilitychange", play);
+  else play();
+  return () => {
+    disposed = true;
+    stopWaiting();
+    audio.pause();
+  };
+}
+
 function App() {
+  React.useEffect(startBackgroundMusic, []);
   return h(
     React.Fragment,
     null,
