@@ -949,3 +949,122 @@ header {
 .project-highlights li::marker {
   color: #8ebc72;
 }
+
+/* Animated Doctor Doom wallpaper, with a readable green-tinted veil. */
+.wallpaper {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background: center / cover no-repeat url("doom-wallpaper/Silver-Doom-5K.png");
+}
+.wallpaper iframe {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+.wallpaper::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: rgba(5, 17, 11, 0.68);
+}
+#root {
+  position: relative;
+  z-index: 1;
+}
+@media (prefers-reduced-motion: reduce) {
+  .wallpaper iframe {
+    display: none;
+  }
+}
+/* Emerald and steel palette to harmonize with the live wallpaper. */
+:root {
+  --bg: #0b1711;
+  --panel: #11261c;
+  --ink: #eef6ef;
+  --muted: #bad0c2;
+  --lime: #91e6ad;
+  --line: #315646;
+}
+.wallpaper::after {
+  background: linear-gradient(
+    90deg,
+    rgba(5, 17, 11, 0.87),
+    rgba(5, 17, 11, 0.67) 46%,
+    rgba(5, 17, 11, 0.58)
+  );
+}
+.preview.one {
+  background: radial-gradient(circle at 60% 45%, #457f5c, #1d4933 65%, #10271d);
+}
+.preview.two {
+  background: radial-gradient(circle at 42% 48%, #718e83, #315449 66%, #172d26);
+}
+.project:hover {
+  border-color: #72bb8d;
+}
+.nav-cta:hover,
+.button:hover {
+  background: #b7f4ca;
+}
+.contact p,
+.contact .eyebrow {
+  color: #254936;
+}
+.visual {
+  display: none;
+}
+@media (min-width: 801px) {
+  .hero {
+    grid-template-columns: minmax(0, 0.85fr) 1.15fr;
+    min-height: 600px;
+  }
+}
+.button.secondary:hover,
+.contact .button:hover {
+  color: #0b1711;
+  border-color: #b7f4ca;
+}
+/* Project visuals are illustrative flows, not screenshots. */
+.preview-flow {
+  position: relative;
+  z-index: 1;
+  width: calc(100% - 48px);
+}
+.flow-label {
+  display: block;
+  margin-bottom: 12px;
+  text-align: center;
+  color: #d6f4df;
+  font-size: 10px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+.flow-steps {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+.flow-step {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-height: 94px;
+  padding: 16px 12px;
+  border: 1px solid rgba(204, 248, 218, 0.35);
+  border-radius: 14px;
+  background: rgba(8, 27, 18, 0.55);
+}
+.flow-step small {
+  color: #a5e8bb;
+  font-size: 10px;
+  letter-spacing: 0.12em;
+}
+.flow-step strong {
+  color: #f0f8f2;
+  font-size: clamp(12px, 1.2vw, 15px);
+  line-height: 1.2;
+}

@@ -7,6 +7,7 @@ const projects = [
     kind: "one",
     label: "Machine learning / Web app",
     mark: "ML",
+    flow: ["Health inputs", "Trained model", "Prediction"],
     title: "Multiple Disease Prediction",
     description:
       "A Streamlit and Python application using trained models to explore predictions for diabetes, heart disease and Parkinson's disease.",
@@ -22,6 +23,7 @@ const projects = [
     kind: "two",
     label: "Web application / Management",
     mark: "HM",
+    flow: ["Room requests", "Student records", "Admin dashboard"],
     title: "Hostel Management System",
     description:
       "A web application for room requests and administration, including student records, complaints and payments.",
@@ -144,7 +146,23 @@ function ProjectCard({ project }) {
       { className: "preview " + project.kind, "aria-hidden": true },
       h("span", { className: "preview-tag" }, project.label),
       h("span", { className: "preview-number" }, project.id),
-      h("div", { className: "preview-icon" }, project.mark),
+      h(
+        "div",
+        { className: "preview-flow" },
+        h("span", { className: "flow-label" }, "Project at a glance"),
+        h(
+          "div",
+          { className: "flow-steps" },
+          project.flow.map((step, i) =>
+            h(
+              "div",
+              { className: "flow-step", key: step },
+              h("small", null, "0" + (i + 1)),
+              h("strong", null, step),
+            ),
+          ),
+        ),
+      ),
     ),
     h(
       "div",

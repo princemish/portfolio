@@ -1,0 +1,143 @@
+<!doctype html><meta charset="utf-8"><title>Doom • Emerald Breeze • Shifting Steel</title>
+<style>
+body{margin:0;background:#020807;overflow:hidden}
+main{position:absolute;left:50%;top:50%;width:max(101vw,179.56vh);aspect-ratio:16/9;transform:translate(-50%,-50%);background:url(Silver-Doom-5K.png) center/cover}
+div,canvas{position:absolute;inset:0;width:100%;height:100%}
+div{background:inherit;will-change:transform}
+#chest{mask-image:radial-gradient(ellipse 53% 45% at 52% 95%,black 65%,transparent 100%);transform-origin:50% 105%}
+#hood{mask-image:radial-gradient(ellipse 29% 53% at 50% 41%,black 79%,transparent 100%);transform-origin:50% 72%}
+</style>
+<main><div id="chest"></div><div id="hood"><svg style="position:absolute;left:38.28125%;top:38.194444%;width:23.4375%;height:39.930556%;mix-blend-mode:soft-light" viewBox="0 0 600 575">
+<defs>
+<linearGradient id="shine"><stop stop-color="white" stop-opacity="0"/><stop offset=".5" stop-color="#ebffff"/><stop offset="1" stop-color="white" stop-opacity="0"/></linearGradient>
+<linearGradient id="shade"><stop stop-opacity="0"/><stop offset=".5"/><stop offset="1" stop-opacity="0"/></linearGradient>
+<clipPath id="plates"><path d="M294 94L395 71L421 124L344 162L309 158Z M277 162L325 162L368 304Q370 337 298 352L220 326Z M350 220L485 198L510 247L426 294Z M105 214L229 222L161 302L100 275Z M128 342L210 251L216 327L298 357L359 332L374 275L465 333L463 435L405 391L177 398L155 437Z M184 431L401 406L422 445L199 461Z M191 488L376 482L434 525L346 546L183 524Z"/></clipPath>
+</defs>
+<g clip-path="url(#plates)">
+<g id="cast" fill="url(#shade)"><rect x="201" y="120" width="92" height="290"/><rect x="405" y="50" width="111" height="390"/><rect x="90" y="200" width="90" height="141"/></g>
+<g id="specular" fill="url(#shine)"><rect x="275" y="157" width="53" height="198"/><rect x="317" y="65" width="103" height="95"/><rect x="363" y="194" width="93" height="113"/><rect x="165" y="210" width="54" height="98"/><rect x="299" y="332" width="118" height="214"/></g>
+</g></svg><svg id="eyes" style="position:absolute;width:100%;height:100%;opacity:0" viewBox="0 0 5120 2880">
+<defs>
+<radialGradient id="halo"><stop stop-color="#00ff72" stop-opacity=".59"/><stop offset=".43" stop-color="#00ff62" stop-opacity=".19"/><stop offset="1" stop-color="#00ed62" stop-opacity="0"/></radialGradient>
+<radialGradient id="core"><stop stop-color="#e0ffdb"/><stop offset=".35" stop-color="#65ffa3"/><stop offset=".74" stop-color="#00ce65"/><stop offset="1" stop-color="#00c849" stop-opacity=".08"/></radialGradient>
+<filter id="soft" x="-30%" y="-60%" width="160%" height="220%"><feGaussianBlur stdDeviation="3"/></filter>
+</defs>
+<g transform="translate(2060 1350)">
+<g fill="url(#halo)"><ellipse cx="296" cy="106" rx="202" ry="90"/><ellipse cx="681" cy="98" rx="202" ry="90"/></g>
+<g fill="url(#core)" filter="url(#soft)">
+<path d="M183 81 Q270 89 367 96 L344 126 Q250 134 183 81Z"/>
+<path d="M597 90 Q687 86 789 66 Q736 119 615 117Z"/>
+</g>
+<g fill="none" stroke="#5bffac" stroke-width="3" opacity=".66" filter="url(#soft)">
+<path d="M215 135 Q288 146 343 136 M609 125 Q679 138 767 115"/>
+<path d="M352 76 L414 75 M594 74 L662 66" opacity=".5"/></g>
+<defs>
+<filter id="bounce" x="-60%" y="-100%" width="220%" height="300%"><feGaussianBlur stdDeviation="13"/></filter>
+<filter id="edge" x="-50%" y="-100%" width="200%" height="300%"><feGaussianBlur stdDeviation="2.6"/></filter>
+</defs>
+<g id="reflection" fill="none" stroke-linecap="round" style="mix-blend-mode:screen">
+<g stroke="#10e987" opacity=".21" filter="url(#bounce)" stroke-width="24">
+<path d="M202 159 Q289 182 361 166 M604 154 Q682 167 783 135"/>
+<path d="M439 92 L421 166 M555 88 L581 148" opacity=".68"/>
+<path d="M246 58 L390 70 M598 65 L734 51" opacity=".48"/>
+</g>
+<g stroke="#66ffb0" filter="url(#edge)" stroke-width="4" opacity=".54">
+<path d="M227 161 Q287 170 336 164 M608 152 Q675 166 761 143"/>
+<path d="M270 187 L349 194 M620 188 Q699 185 768 168" opacity=".58"/>
+<path d="M450 83 L441 124 M561 86 Q571 131 585 149" opacity=".75"/>
+</g></g></g></svg></div><canvas></canvas></main>
+<script>
+const chestEl=document.querySelector('#chest'),headEl=document.querySelector('#hood');
+const c=document.querySelector('canvas'),g=c.getContext('2d'),tau=Math.PI*2;
+let seed=451,r=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);
+const field=Float32Array.from({length:65536},r);
+function noise(x,y){
+ let i=Math.floor(x),j=Math.floor(y),u=x-i,v=y-j;
+ u*=u*(3-2*u);v*=v*(3-2*v);
+ let a=(j&255)*256,b=((j+1)&255)*256,k=i&255,h=(i+1)&255;
+ return (1-v)*(field[a+k]*(1-u)+field[a+h]*u)+v*(field[b+k]*(1-u)+field[b+h]*u)
+}
+const fog=document.createElement('canvas');fog.width=320;fog.height=144;
+const f=fog.getContext('2d'),pixels=f.createImageData(320,144);
+const motes=Array.from({length:64},()=>[r(),r(),r(),r()]);
+
+c.width=1600;c.height=900;
+function swirl(x,y,t){
+ let a=noise(x*.77+t*.051,y*.81-t*.047),b=noise(x*.61+28,y*.73+t*.11);
+ let u=x+1.93*a+.38*noise(2*x+b,2*y+t*.1),v=y+2.25*b+.43*noise(x*2-t*.14,y*2+a);
+ return .43*noise(u,v)+.27*noise(u*2.12+t*.11,v*2.12)+.17*noise(u*4.2,v*4.2-t*.21)+.09*noise(u*8.7+t*.3,v*8.7)+.04*noise(u*17,v*17)
+}
+let last=-100,smoke=-100;
+const folds=[];
+function fabric(parent,x,y,w,h,amp){
+ const patch=document.createElement('i');
+ patch.style.cssText='position:absolute;inset:0;background:inherit;mask-image:radial-gradient(ellipse '+w+'% '+h+'% at '+x+'% '+y+'%,black 32%,transparent 100%);transform-origin:'+x+'% '+y+'%;';
+ parent.appendChild(patch);
+ folds.push({patch,x,y,amp});
+}
+for(const sign of [-1,1]){
+ fabric(headEl,50+sign*10,20,8,14,.38);
+ fabric(headEl,50+sign*14,34,6.7,16,.61);
+ fabric(headEl,50+sign*17,49,7,16,.86);
+ fabric(headEl,50+sign*20.8,63,8,15,1.10);
+ fabric(chestEl,50+sign*25,71,11,12,1.28);
+ fabric(chestEl,50+sign*30,81,10,14,1.04);
+}
+function breeze(t){return .57*Math.sin(t*1.27)+.29*Math.sin(t*2.12+.7)+.14*Math.sin(t*.63)}
+function flutter(t){
+ for(const {patch,x,y,amp} of folds){
+ const phase=t-(y-20)*.031-(x-50)*.021;
+ const sway=amp*(.04+.19*breeze(phase)),lift=amp*.18*breeze(phase-.85);
+ patch.style.transform='translate('+sway+'%,'+lift+'%) rotate('+(lift*1.5)+'deg)';
+ }
+}
+function paint(ms){
+ requestAnimationFrame(paint);if(ms-last<31)return;last=ms;
+ let t=ms*.001,p=t*1.23+.17*Math.sin(t*.57)+.09*Math.sin(t*.31);
+ function inhale(q){let a=.5-.5*Math.cos(q+.23*(1-Math.cos(q))-.06*Math.sin(2*q));return a*(.72+.28*a*(3-2*a))}
+ flutter(t); let wind=breeze(t-1.48),tail=breeze(t-2.12); let h=inhale(p),k=inhale(p-.27); document.getElementById("eyes").style.opacity=.055+.925*h;
+ document.getElementById('reflection').style.opacity=.18+.54*h; chestEl.style.transform='translateY('+(-.96*h)+'%) scaleX('+(1+.007*h)+')';
+  const neck=inhale(p-.49), release=inhale(p-.83);
+ const lean=.068*neck*(.78+.22*Math.cos(.32*t));
+ const pitch=.75*(release-neck)-.23*neck;
+ const turn=lean/.068, tilt=-pitch/.36;
+ const spec=document.getElementById('specular'),cast=document.getElementById('cast');
+ spec.style.transform='translate('+(14*turn-4*tilt-4)+'px,'+(9*tilt-4)+'px)';
+ cast.style.transform='translate('+(-10*turn+3)+'px,'+(7*tilt)+'px)';
+ spec.style.opacity=.08+.17*turn+.07*tilt;
+ cast.style.opacity=.07+.105*turn+.04*tilt; headEl.style.transform='perspective(1800px) translate('+lean+'%,'+(-.41*k+.095*(neck-release))+'%) rotateX('+pitch+'deg) rotate('+(-.095*k-.065*release)+'deg)';
+ if(ms-smoke<46)return;smoke=ms;
+ for(let y=0;y<144;y++)for(let x=0;x<320;x++){
+ let X=x/52,Y=y/42;
+ let dx=(x-160)/74,dy=(y-83)/65;
+ let strength=Math.exp(-dx*dx*.65-dy*dy*.75);
+ let draw=inhale(p-.16-.32*Math.abs(dx))*strength;
+ let drift=inhale(p-.55)*strength;
+ let near=swirl(X-t*.107-.085*wind+dx*.23*draw,Y+t*.096+.045*tail+.24*draw,t),far=swirl(X*.71+t*.064-.046*tail+34+dx*.11*drift,Y*.78+t*.05+.13*drift,-t*.69);
+ let center=(x-160)/52,edge=Math.min(1,y/48,(144-y)/15);
+ let veil=edge*edge*(1-.97*Math.exp(-center*center*1.4-y*y/6100));
+ let wisp=Math.pow(Math.max(0,near-.36),1.46),bank=Math.max(0,far-.34);
+ let j=(y*320+x)*4,light=near*near*120+far*42;
+ let green=(.7*h+.3*drift)*strength*(.52+.48*near);
+ pixels.data[j]=10+light*.72-12*green;pixels.data[j+1]=51+light+51*green;pixels.data[j+2]=48+light*.96-8*green;
+ pixels.data[j+3]=veil*(wisp*295+bank*85)*(1+.13*green)
+ }
+ f.putImageData(pixels,0,0);g.setTransform(100,0,0,100,0,0);g.clearRect(0,0,16,9);
+ g.drawImage(fog,0,3.38,16,5.62);
+ for(let [x,y,k,m] of motes){
+ let q=(y+t*(.018+.018*k))%1,X=x*16+.24*Math.sin(t*.41+6*m)+.16*wind+q*.5,Y=9-q*6;
+ if(Math.abs(X-8)<2&&Y<6)continue;
+ g.globalAlpha=Math.sin(q*Math.PI)**2*(.15+.24*m);
+ g.fillStyle=k>.8?'#ffd392':'#9cf7dc';g.beginPath();g.arc(X,Y,.004+.009*k,0,tau);g.fill()
+ }g.globalAlpha=1
+}
+requestAnimationFrame(paint)
+</script>
+
+
+
+
+
+
+
+
