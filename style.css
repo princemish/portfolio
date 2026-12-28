@@ -925,3 +925,27 @@ header {
     transition: none;
   }
 }
+/* Project details drawn from the resume. */
+.project-highlights {
+  margin: 20px 0;
+  padding-top: 16px;
+  border-top: 1px solid rgba(130, 130, 130, 0.25);
+}
+.highlight-label {
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  opacity: 0.7;
+}
+.project-highlights ul {
+  margin: 10px 0 0;
+  padding-left: 1.1rem;
+  display: grid;
+  gap: 0.4rem;
+  font-size: 0.9rem;
+  line-height: 1.5;
+}
+.project-highlights li::marker {
+  color: #8ebc72;
+}

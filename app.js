@@ -11,6 +11,11 @@ const projects = [
     description:
       "A Streamlit and Python application using trained models to explore predictions for diabetes, heart disease and Parkinson's disease.",
     stack: ["Python", "Streamlit", "SVM", "Logistic regression"],
+    highlights: [
+      "Accepts user-provided health parameters",
+      "Predicts diabetes, heart disease and Parkinson's disease",
+      "Uses trained classification models",
+    ],
   },
   {
     id: "02",
@@ -21,6 +26,11 @@ const projects = [
     description:
       "A web application for room requests and administration, including student records, complaints and payments.",
     stack: ["PHP", "MySQL", "Apache", "phpMyAdmin"],
+    highlights: [
+      "Shows room availability and handles booking requests",
+      "Manages hostel details and student records",
+      "Tracks complaints and payments through an admin dashboard",
+    ],
   },
 ];
 const resumeSkills = [
@@ -146,6 +156,18 @@ function ProjectCard({ project }) {
       ),
       h("h3", null, project.title),
       h("p", null, project.description),
+      h(
+        "div",
+        { className: "project-highlights" },
+        h("span", { className: "highlight-label" }, "Highlights"),
+        h(
+          "ul",
+          null,
+          project.highlights.map((highlight) =>
+            h("li", { key: highlight }, highlight),
+          ),
+        ),
+      ),
       chips(project.stack),
     ),
   );
