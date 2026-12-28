@@ -618,9 +618,9 @@ function SocialLinks() {
 }
 // Local audio paths in visit order. Empty entries are skipped without making requests.
 const backgroundMusic = {
-  vailiyaanDeSardaar: "",
+  vailiyaanDeSardaar: "music/vailiyaan-de-sardaar.mp3",
   tuMilJaaye: "",
-  ezEz: "",
+  ezEz: "music/ez-ez.mp3",
 };
 
 function startBackgroundMusic() {
