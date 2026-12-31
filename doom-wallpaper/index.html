@@ -93,7 +93,7 @@ function flutter(t){
  }
 }
 function paint(ms){
- requestAnimationFrame(paint);if(ms-last<31)return;last=ms;
+ frame=requestAnimationFrame(paint);if(ms-last<31)return;last=ms;
  let t=ms*.001,p=t*1.23+.17*Math.sin(t*.57)+.09*Math.sin(t*.31);
  function inhale(q){let a=.5-.5*Math.cos(q+.23*(1-Math.cos(q))-.06*Math.sin(2*q));return a*(.72+.28*a*(3-2*a))}
  flutter(t); let wind=breeze(t-1.48),tail=breeze(t-2.12); let h=inhale(p),k=inhale(p-.27); document.getElementById("eyes").style.opacity=.055+.925*h;
@@ -132,7 +132,15 @@ function paint(ms){
  g.fillStyle=k>.8?'#ffd392':'#9cf7dc';g.beginPath();g.arc(X,Y,.004+.009*k,0,tau);g.fill()
  }g.globalAlpha=1
 }
-requestAnimationFrame(paint)
+let frame = requestAnimationFrame(paint)
+if (window !== window.top && "IntersectionObserver" in window) {
+  new IntersectionObserver(([entry])=>{
+    if (!entry.isIntersecting) {
+      cancelAnimationFrame(frame)
+      frame = null
+    } else if (frame === null) frame = requestAnimationFrame(paint)
+  }).observe(document.querySelector("main"))
+}
 </script>
 
 

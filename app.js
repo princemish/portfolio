@@ -140,7 +140,7 @@ const sectionHeading = (number, title, description) =>
 function ProjectCard({ project }) {
   return h(
     "article",
-    { className: "project" },
+    { className: "project", id:"project-"+project.id },
     h(
       "div",
       { className: "preview " + project.kind, "aria-hidden": true },
@@ -230,90 +230,41 @@ function Header() {
     h(
       "a",
       { className: "nav-cta", href: "#contact" },
-      "Let's talk",
+      "Contact",
       h("span", null, "↗"),
     ),
   );
 }
-/* A pointer-following glow is decorative; reduced-motion users keep the static version. */
-function moveHeroGlow(event) {
-  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-  const visual = event.currentTarget;
-  const bounds = visual.getBoundingClientRect();
-  visual.style.setProperty(
-    "--glow-x",
-    `${((event.clientX - bounds.left) / bounds.width) * 100}%`,
-  );
-  visual.style.setProperty(
-    "--glow-y",
-    `${((event.clientY - bounds.top) / bounds.height) * 100}%`,
-  );
-}
-function resetHeroGlow(event) {
-  event.currentTarget.style.removeProperty("--glow-x");
-  event.currentTarget.style.removeProperty("--glow-y");
-}
 function Hero() {
-  return h(
-    "section",
-    { className: "wrap hero" },
-    h(
-      "div",
-      null,
-      h("div", { className: "status" }, "Open to full-time opportunities"),
-      h(
-        "h1",
-        null,
-        "Building ideas into ",
-        h("em", null, "digital experiences."),
-      ),
-      h(
-        "p",
-        { className: "lead" },
-        "Hi, I'm Prince Mishra — an MCA graduate and aspiring full-stack developer, bringing curiosity and a practical mindset to software built for people.",
-      ),
-      h(
-        "div",
-        { className: "actions" },
-        h("a", { className: "button", href: "#work" }, "Explore my work", " ↘"),
-        h(
-          "a",
-          {
-            className: "button secondary",
-            href: "Prince%20resume.pdf",
-            target: "_blank",
-            rel: "noopener",
-          },
-          "View resume",
-          " ↗",
-        ),
-      ),
-      h(
-        "div",
-        { className: "hero-foot" },
-        "Based in Mumbai, India  •  Full-stack focus",
-      ),
-    ),
-    h(
-      "div",
-      {
-        className: "visual",
-        "aria-hidden": true,
-        onPointerMove: moveHeroGlow,
-        onPointerLeave: resetHeroGlow,
-      },
-      h("div", { className: "visual-label one" }, "✳  CODE WITH PURPOSE"),
-      h(
-        "div",
-        { className: "orbit" },
-        h("div", { className: "monogram" }, "PM"),
-      ),
-      h("div", { className: "visual-label two" }, "IDEAS → INTERFACES"),
-    ),
-  );
+  return h(React.Fragment,null,
+    h("section",{className:"wrap hero"},
+      h("div",null,
+        h("div",{className:"status"},"Available for work"),
+        h("h1",null,"Prince ",h("em",null,"Mishra.")),
+        h("p",{className:"lead"},"Full-stack developer in Mumbai"),
+        h("div",{className:"actions"},
+          h("a",{className:"button",href:"#work"},"Explore my work ↘"),
+          h("a",{className:"button secondary",href:"Prince%20resume.pdf",target:"_blank",rel:"noopener"},"View resume ↗")))),
+    h("section",{className:"wrap highlights"},
+      h("div",{className:"eyebrow"},"Selected projects"),
+      h("div",{className:"grid gap-4 md:grid-cols-2"},
+        projects.map((p,i)=>h("a",{key:p.id,className:"entry flex items-center gap-3",href:"#project-"+p.id},
+          h("img",{src:"project"+i+".svg",alt:"",width:68,height:54}),
+          h("div",null,h("strong",null,p.title),h("small",null,p.stack.slice(0,2).reverse().join(" · "))),
+          h("span",{className:"ml-auto"},"↗"))))));
 }
 function Work() {
   const [filter, setFilter] = React.useState("all");
+  React.useEffect(() => {
+    const reveal = e => {
+      const link = e.target.closest(".entry");
+      if (!link) return;
+      setFilter("all");
+      requestAnimationFrame(()=>document.getElementById(link.hash.slice(1))?.scrollIntoView());
+    };
+    document.addEventListener("click",reveal);
+    return ()=>document.removeEventListener("click",reveal);
+  }, []);
   const filters = [
     { id: "all", label: "All work" },
     { id: "01", label: "AI / ML" },
@@ -637,3 +588,7 @@ function App() {
   );
 }
 ReactDOM.createRoot(document.getElementById("root")).render(h(App));
+
+if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
+  window.addEventListener("load",()=>import("./reveal.js"),{once:true});
+}
