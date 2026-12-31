@@ -6,22 +6,54 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="description" content="Prince Mishra — software developer portfolio">
     <title>Prince Mishra — Software Developer</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link
-        href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap"
-        rel="stylesheet">
-    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="style.css?v=local-fonts">
+    <link rel="stylesheet" href="doom-wallpaper/art.css">
+    <link rel="preload" href="fonts/dm-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="fonts/space-grotesk-latin.woff2" as="font" type="font/woff2" crossorigin>
+    <script defer src="vendor/react-18.3.1.production.min.js"></script>
+    <script defer src="vendor/react-dom-18.3.1.production.min.js"></script>
+    <script defer src="app.js"></script>
 </head>
 
 <body>
-    <!-- React mounts the portfolio here. -->
-    <div class="wallpaper" aria-hidden="true"><iframe src="doom-wallpaper/index.html" tabindex="-1" title="Doctor Doom background"></iframe></div>
-    <div id="root"></div>
-    <!-- Load React before the application. -->
-    <script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
-    <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
-    <script src="app.js"></script>
+    <div class="wallpaper doom-art" aria-hidden="true"><iframe src="doom-wallpaper/index.html?v=responsive" tabindex="-1" title="Doctor Doom background"></iframe></div>
+    <!-- First paint mirrors Header and Hero in app.js until React mounts. -->
+    <div id="root">
+        <header class="wrap nav">
+            <a href="#top" class="logo" aria-label="Prince Mishra home">PM<span>.</span></a>
+            <nav class="navlinks" aria-label="Main navigation">
+                <a href="#work">Work</a>
+                <a href="#about">About</a>
+                <div class="skills-menu">
+                    <a href="#skills">Skills</a>
+                    <div class="skills-preview" aria-hidden="true">
+                        <span class="preview-kicker">ON MY RESUME</span>
+                        <p>Java · Spring Boot · SQL · HTML · CSS · Git · Python · PHP · MySQL · Apache · phpMyAdmin · Streamlit · PostgreSQL</p>
+                        <span class="preview-kicker">PROJECT EXPERIENCE</span>
+                        <p>AI / Machine learning · Python</p>
+                        <span class="preview-kicker">AREAS TO EXPLORE</span>
+                        <p>React · Node.js · LLM APIs · RAG</p>
+                        <span class="preview-link">Explore skills →</span>
+                    </div>
+                </div>
+            </nav>
+            <a class="nav-cta" href="#contact">Let's talk<span>↗</span></a>
+        </header>
+        <main id="top">
+            <section class="wrap hero">
+                <div>
+                    <div class="status">Open to full-time opportunities</div>
+                    <h1>Building ideas into <em>digital experiences.</em></h1>
+                    <p class="lead">Hi, I'm Prince Mishra — an MCA graduate and aspiring full-stack developer, bringing curiosity and a practical mindset to software built for people.</p>
+                    <div class="actions">
+                        <a class="button" href="#work">Explore my work ↘</a>
+                        <a class="button secondary" href="Prince%20resume.pdf" target="_blank" rel="noopener">View resume ↗</a>
+                    </div>
+                    <div class="hero-foot">Based in Mumbai, India  •  Full-stack focus</div>
+                </div>
+            </section>
+        </main>
+    </div>
 </body>
 
 </html>

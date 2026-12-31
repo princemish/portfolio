@@ -1,0 +1,47 @@
+/* The animated layers and the reduced-motion poster use the same artwork.
+   Account for the height as well as the width of the 16:9 cover image. */
+.doom-art {
+  background: url("doom-2880.webp") center / cover no-repeat;
+  background-image: image-set(
+    url("doom-2048.avif") type("image/avif"),
+    url("doom-2880.webp") type("image/webp")
+  );
+}
+
+@media (min-width: 2028px), (min-height: 1141px), (min-resolution: 1.3dppx),
+       (min-resolution: 1.2dppx) and (min-width: 1624px),
+       (min-resolution: 1.2dppx) and (min-height: 914px) {
+  .doom-art {
+    background-image: image-set(
+      url("doom-2880.avif") type("image/avif"),
+      url("doom-2880.webp") type("image/webp")
+    );
+  }
+}
+
+@media (min-width: 2852px), (min-height: 1605px), (min-resolution: 2.1dppx),
+       (min-resolution: 1.5dppx) and (min-width: 1902px),
+       (min-resolution: 1.5dppx) and (min-height: 1070px),
+       (min-resolution: 2dppx) and (min-width: 1426px),
+       (min-resolution: 2dppx) and (min-height: 803px) {
+  .doom-art {
+    background-image: image-set(
+      url("doom-3840.avif") type("image/avif"),
+      url("doom-2880.webp") type("image/webp")
+    );
+  }
+}
+
+@media (min-width: 3841px), (min-height: 2161px),
+       (min-resolution: 1.5dppx) and (min-width: 2561px),
+       (min-resolution: 1.5dppx) and (min-height: 1441px),
+       (min-resolution: 2dppx) and (min-width: 1921px),
+       (min-resolution: 2dppx) and (min-height: 1081px),
+       (min-resolution: 3dppx) and (min-width: 1281px) {
+  .doom-art {
+    background-image: image-set(
+      url("doom-5120.avif") type("image/avif"),
+      url("doom-2880.webp") type("image/webp")
+    );
+  }
+}

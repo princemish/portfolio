@@ -4,7 +4,7 @@ A static React portfolio built with HTML, CSS and JavaScript.
 
 ## Run locally
 
-Open index.html in a browser. Internet access is needed for React from unpkg and Google Fonts. No build step is required.
+Open index.html in a browser. React and both fonts are served locally. No build step is required.
 
 ## Files
 
@@ -12,9 +12,9 @@ index.html loads React and the app. app.js holds the content data, helpers and c
 
 ## Editing
 
-Update the data arrays and component copy in app.js to change content. Use style.css for design changes. Keep the resume filename in sync with its links.
+Update the data arrays and component copy in app.js to change content. Use style.css for design changes. When changing the navigation or opening section, also update the initial HTML inside #root in index.html so it matches what React renders. Keep the resume filename in sync with its links.
 
-The decorative hero uses constellation.svg and a pointer-following CSS gradient. Reduced-motion preferences keep it static.
+The animated background and the reduced-motion poster share doom-wallpaper/art.css. Its responsive AVIF files and WebP fallback are encodings of the original Silver-Doom-5K.png. Keep the 16:9 composition aligned with the animation. Font and React licenses are included in fonts/ and vendor/.
 
 ## Buy Me a Coffee
 
