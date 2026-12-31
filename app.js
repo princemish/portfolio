@@ -616,59 +616,7 @@ function SocialLinks() {
     h("span", { style: { transform: "scaleX(" + progress + ")" } }),
   );
 }
-// Local audio paths in visit order. Empty entries are skipped without making requests.
-const backgroundMusic = {
-  vailiyaanDeSardaar: "music/vailiyaan-de-sardaar.mp3",
-  tuMilJaaye: "",
-  ezEz: "music/ez-ez.mp3",
-};
-
-function startBackgroundMusic() {
-  const tracks = Object.values(backgroundMusic).filter(Boolean);
-  if (!tracks.length) return;
-
-  let index = 0;
-  try {
-    const key = "prince.portfolio.nextAudio";
-    const saved = Number(localStorage.getItem(key));
-    if (Number.isInteger(saved) && tracks[saved]) index = saved;
-    localStorage.setItem(key, String((index + 1) % tracks.length));
-  } catch {
-    // Private browsing may disable storage. The first track still works.
-  }
-
-  const audio = new Audio(tracks[index]);
-  audio.volume = 0.3;
-  const gestures = ["click", "touchend", "keydown"];
-  let disposed = false;
-
-  function stopWaiting() {
-    document.removeEventListener("visibilitychange", play);
-    gestures.forEach(type => document.removeEventListener(type, play, true));
-  }
-
-  function play() {
-    if (disposed || document.hidden) return;
-    stopWaiting();
-    audio.play().catch(error => {
-      if (!disposed && error.name === "NotAllowedError") {
-        // Retry inside a user gesture when the browser blocks audible autoplay.
-        gestures.forEach(type => document.addEventListener(type, play, true));
-      }
-    });
-  }
-
-  if (document.hidden) document.addEventListener("visibilitychange", play);
-  else play();
-  return () => {
-    disposed = true;
-    stopWaiting();
-    audio.pause();
-  };
-}
-
 function App() {
-  React.useEffect(startBackgroundMusic, []);
   return h(
     React.Fragment,
     null,
