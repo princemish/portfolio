@@ -1297,3 +1297,44 @@ details[open] summary::after { content:'−' }
     .section h2 { animation:lineIn linear both; animation-timeline:view(); animation-range:entry 0% entry 85% }
   }
 }
+
+/* Quick navigation, focus and linked skills */
+.skip { position:fixed; top:10px; left:12px; z-index:99; padding:12px; background:var(--bg); transform:translateY(-160%) }
+.skip:focus { transform:none }
+.quick { background:#102720; border:1px solid var(--line); padding:7px 10px; border-radius:8px; font:13px monospace; color:var(--ink); cursor:pointer; margin-right:10px }
+.quick:hover { border-color:var(--lime) }
+#commands { margin:auto; width:min(92vw,460px); max-height:80dvh; padding:14px; color:var(--ink); background:#10211c; border:1px solid #426456; border-radius:20px; box-shadow:0 20px 90px #0008 }
+#commands::backdrop { background:#05100ddd }
+#commands form { display:flex; gap:10px; padding:6px 8px 15px; border-bottom:1px solid var(--line) }
+#commands input { flex:1; min-width:0; font:inherit; background:none; border:none; color:var(--ink); padding:6px }
+#commands button { background:none; color:var(--lime); border:0; cursor:pointer; font:inherit }
+#choices { padding-top:8px }
+#choices div,#commands p { padding:12px; border-radius:10px }
+#choices div { cursor:pointer }
+#choices div::first-letter { text-transform:uppercase }
+#choices div:hover { background:#244438 }
+#choices [aria-selected=true] { color:var(--lime); background:#1c3b30 }
+#choices [aria-selected=true]::after { content:'↵'; float:right }
+#behind { margin-bottom:clamp(35px,6vw,80px) }
+#behind summary { font:600 clamp(20px,2.2vw,30px) "Space Grotesk",sans-serif; letter-spacing:-.03em }
+#behind details[open] summary::after { content:'−' }
+#behind .behind { padding-top:14px }
+.chips a { display:inline-flex; border-radius:16px; text-decoration:none }
+.tech-card .chips a span::after { content:'↗'; color:var(--lime); font-size:12px }
+.tech-card .chips a:hover { text-decoration:none }
+.tech-card .chips { align-items:center }
+.contact-links { grid-template-columns:repeat(3,minmax(0,1fr)) }
+.copy-email { background:transparent; color:var(--bg); border:1px solid #254936; border-radius:32px; padding:12px; font:700 14px "DM Sans",sans-serif; cursor:pointer; white-space:nowrap }
+.copy-email:hover { background:#b7f4ca }
+.contact-links :focus-visible { outline-color:var(--bg) }
+.manual-email { grid-column:1/-1; grid-row:2; color:var(--bg); background:white; padding:10px; border-radius:10px; min-width:0 }
+.project:focus-visible { outline:2px solid var(--lime); outline-offset:4px }
+@media(max-width:760px) {
+  .quick { display:none }
+  .contact-links { grid-template-columns:1fr 1fr; gap:8px }
+  .contact-links a:last-child { grid-column:1/-1 }
+  .copy-email { padding:9px 4px; font-size:13px }
+}
+@media(prefers-reduced-motion:no-preference) {
+  .actions .button { transition:translate .16s ease-out,transform .2s,background .2s }
+}
