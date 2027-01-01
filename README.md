@@ -1,21 +1,26 @@
-# Prince Mishra — Portfolio
+# Prince Mishra · Portfolio
 
-A static React portfolio built with HTML, CSS and JavaScript.
+[Live site](https://princemish.github.io/portfolio/) · [Résumé](https://princemish.github.io/portfolio/Prince%20resume.pdf)
 
 ## Run locally
 
-Open index.html in a browser. React and both fonts are served locally. No build step is required.
+Run `python -m http.server 8000` from this directory and open http://localhost:8000/. React, fonts and technology icons are served locally. There is no build step.
 
-## Files
+## Project notes
 
-index.html loads React and the app. app.js holds the content data, helpers and components. style.css contains the theme and responsive layouts. Prince resume.pdf is the linked resume.
+- [Hostel Management System](docs/hostel.md) covers room requests and allocations in PHP and MySQL.
+- [Multiple Disease Prediction](docs/prediction.md) describes the Python classifier selection workflow.
 
-## Editing
+These notes describe separate academic projects. This repository contains the portfolio source.
 
-Update the data arrays and component copy in app.js to change content. Use style.css for design changes. When changing the navigation or opening section, also update the initial HTML inside #root in index.html so it matches what React renders. Keep the resume filename in sync with its links.
+## Architecture
 
-The animated background and the reduced-motion poster share doom-wallpaper/art.css. Its responsive AVIF files and WebP fallback are encodings of the original Silver-Doom-5K.png. Keep the 16:9 composition aligned with the animation. Font and React licenses are included in fonts/ and vendor/.
+- `index.html` supplies the first paint, social metadata and structured data. Keep its header and introduction aligned with the React components in `app.js`.
+- `doom-wallpaper/` isolates the portrait animation. The poster uses responsive AVIF images and a WebP fallback. Motion pauses outside the viewport.
+- `style.css` controls layout and reduced-motion preferences. The cursor highlight runs only with a fine pointer outside the intro.
+- GitHub activity loads near the viewport using GitHub’s public repositories API and github-contributions-api.jogruber.de. A one-hour cache and dated snapshot keep the section usable offline.
+- `Prince resume.pdf` and `resume-preview.png` should be updated together. The share card is a separate 1200 × 630 JPEG.
 
-## Buy Me a Coffee
+## Release checks
 
-The profile URL is configured in `coffeeUrl` in app.js.
+Test project filters, skill links, Ctrl or Command + K, keyboard focus and the résumé dialog. Check both narrow and wide screens, then verify the animated and reduced-motion versions. Confirm the canonical URL, sitemap and social image match the deployment path.

@@ -137,8 +137,6 @@ function ProjectCard({ project }) {
         const rect = card.getBoundingClientRect();
         const x = (event.clientX - rect.left) / rect.width;
         const y = (event.clientY - rect.top) / rect.height;
-        card.style.setProperty("--x", x * 100 + "%");
-        card.style.setProperty("--y", y * 100 + "%");
         card.style.setProperty("--pitch", (0.5 - y) * 4 + "deg");
         card.style.setProperty("--turn", (x - 0.5) * 4 + "deg");
       },
@@ -259,7 +257,7 @@ function Hero() {
         h("p",{className:"lead"},h("strong",null,"Full-Stack Developer"),"I build web apps with Java, JavaScript and SQL, from responsive interfaces to backend services."),
         h("div",{className:"actions",onPointerMove:magnet,onPointerLeave:resetMagnet},
           h("a",{className:"button",href:"#work"},"Explore my work ↘"),
-          h("a",{className:"button secondary",onClick:openResume,href:"Prince%20resume.pdf",target:"_blank",rel:"noopener"},"View resume ↗")))),
+          h("a",{className:"button secondary",onClick:openResume,href:"Prince%20resume.pdf?v=emerald",target:"_blank",rel:"noopener"},"View resume ↗")))),
   );
 }
 function Work() {
@@ -330,7 +328,7 @@ function openResume(event) {
   const dialog = document.getElementById("resume");
   if (!dialog.showModal) return;
   event?.preventDefault();
-  dialog.querySelector("img").src = "resume-preview.png";
+  dialog.querySelector("img").src = "resume-preview.png?v=emerald";
   dialog.showModal();
   dialog.scrollTop = 0;
 }
@@ -338,7 +336,7 @@ function openResume(event) {
 function Resume() {
   return h("dialog", { id: "resume", "aria-label": "Prince Mishra résumé" },
     h("form", { method: "dialog" },
-      h("a", { href: "Prince%20resume.pdf", download: true }, "Download PDF ↓"),
+      h("a", { href: "Prince%20resume.pdf?v=emerald", download: true }, "Download PDF ↓"),
       h("button", null, "Close ×")),
     h("img", { alt: "Prince Mishra’s résumé. Download the PDF for selectable text." }));
 }
@@ -457,7 +455,7 @@ function Journey() {
 // Load public data near the section and retain the last successful response.
 const fallbackActivity = {
   date: "2027-01-01", counts: [0,2,0,0,0,0,0,0,0,7,0,0,3,7],
-  repos: ["calculate","portfolio"], stars: 0, forks: 0
+  repos: ["portfolio"], publicCount: 3, stars: 0, forks: 0
 };
 async function publicJSON(url) {
   const response = await fetch(url, { referrerPolicy: "no-referrer", signal: AbortSignal.timeout(8000) });
@@ -475,7 +473,7 @@ async function getActivity() {
       !Array.isArray(repos) || !repos.length) throw Error("Incomplete data");
   return {
     date: days[13].date, counts: days.map(d => d.count),
-    repos: repos.map(r => r.name),
+    repos: repos.filter(r => r.size > 0 && r.name !== "princemish").map(r => r.name), publicCount: repos.length,
     stars: repos.reduce((n,r) => n + r.stargazers_count, 0),
     forks: repos.reduce((n,r) => n + r.forks_count, 0),
     saved: Date.now()
@@ -489,7 +487,7 @@ function Activity() {
     const observer = new IntersectionObserver(async ([entry]) => {
       if (!entry.isIntersecting) return;
       observer.disconnect();
-      const key = "princemish-activity-v1";
+      const key = "princemish-activity-v2";
       try {
         const cached = JSON.parse(localStorage.getItem(key));
         if (cached?.counts?.length === 14 && Array.isArray(cached.repos) && cached.date >= fallbackActivity.date) {
@@ -513,7 +511,7 @@ function Activity() {
   return h("section", { ref, className: "wrap section activity", id: "activity" },
     h("div", null, h("h2", null, "GitHub activity"),
       h("a", { href: "https://github.com/princemish", target: "_blank", rel: "noopener" }, "@princemish ↗"),
-      h("p", null, [data.repos.length + " public repos", data.stars && data.stars + " stars", data.forks && data.forks + " forks"].filter(Boolean).join(" · ")),
+      h("p", null, [data.publicCount + " public repos", data.stars && data.stars + " stars", data.forks && data.forks + " forks"].filter(Boolean).join(" · ")),
       h("small", null, "Updated " + date(13))),
     h("div", null,
       h("output", null, selected === null ? total + " contributions in 14 days" : label(selected)),
@@ -612,11 +610,34 @@ function Footer() {
     h("span", { style: { transform: "scaleX(" + progress + ")" } }),
   );
 }
+function CursorLight() {
+  const light = React.useRef(null);
+  React.useEffect(() => {
+    const media = matchMedia("(hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference)");
+    const el = light.current;
+    const hide = () => { el.hidden = true; };
+    function track(e) {
+      if (!media.matches || e.pointerType !== "mouse" || !e.target.closest("#work,#skills,#about,#activity,#behind")) return hide();
+      el.hidden = false;
+      el.style.transform = "translate3d(" + (e.clientX-135) + "px," + (e.clientY-135) + "px,0)";
+    }
+    document.addEventListener("pointermove", track, {passive:true});
+    document.addEventListener("pointerleave", hide);
+    window.addEventListener("scroll",hide,{passive:true});
+    return () => {
+      document.removeEventListener("pointermove",track);
+      document.removeEventListener("pointerleave",hide);
+      window.removeEventListener("scroll",hide);
+    };
+  }, []);
+  return h("div", {ref:light, hidden:true, "aria-hidden":true, className:"cursor-light"});
+}
 function App() {
   return h(
     React.Fragment,
     null,
     h("a", { className:"skip", href:"#work" }, "Skip to projects"),
+    h(CursorLight),
     h(ReadingProgress),
     h(Header),
     h(

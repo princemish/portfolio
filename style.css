@@ -1186,14 +1186,14 @@ html { scroll-padding-top: 84px; }
 @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
   .project { position: relative; }
   .project:hover {
-    transform: perspective(1100px) translateY(-4px) rotateX(var(--pitch, 0deg)) rotateY(var(--turn, 0deg));
+    transform: perspective(1100px) translateY(-5px) rotateX(var(--pitch, 0deg)) rotateY(var(--turn, 0deg));
   }
   .project::after {
     content: "";
     position: absolute;
     inset: 0;
     pointer-events: none;
-    background: radial-gradient(280px circle at var(--x, 50%) var(--y, 50%), #61efaa20, transparent);
+    background: linear-gradient(145deg,#c1ffe510,transparent 45%);
     opacity: 0;
     transition: opacity .2s;
   }
@@ -1337,4 +1337,16 @@ details[open] summary::after { content:'−' }
 }
 @media(prefers-reduced-motion:no-preference) {
   .actions .button { transition:translate .16s ease-out,transform .2s,background .2s }
+}
+
+/* Keep pointer lighting out of the portrait and keyboard navigation. */
+.cursor-light { display:none }
+@media (hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference) {
+  .cursor-light:not([hidden]) { display:block; position:fixed; top:0; left:0; z-index:4; width:270px; height:270px; pointer-events:none; background:radial-gradient(circle,#42ffae11,transparent 70%) }
+  .project:hover { box-shadow:0 18px 38px #020a0866,0 0 0 1px #93e8b638,inset 0 1px #d6ffee20 }
+}
+.contact { background:radial-gradient(ellipse at 90% 120%,#68d5a8,transparent 58%),linear-gradient(115deg,#b1f0cd,#90e7b6); border:1px solid #c7f9e3 }
+@media(prefers-reduced-motion:no-preference) {
+  html { scroll-behavior:smooth }
+  .section:target > .section-head { animation:lineIn .32s ease-out }
 }
