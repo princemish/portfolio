@@ -51,7 +51,7 @@ function BehindWebsite() {
   );
 }
 const skillGroups = [
-  { title: "Frontend", items: ["HTML", "CSS", "JavaScript", "React", "Tailwind CSS"] },
+  { title: "Frontend", items: ["HTML", "CSS", "React", "Tailwind CSS"] },
   { title: "Backend", items: ["Java", "Spring Boot", "PHP", "Python"] },
   { title: "Databases", items: ["SQL", "MySQL", "PostgreSQL"] },
   { title: "Tools & hosting", items: ["Git", "GitHub", "GitHub Pages", "Apache"] },
@@ -166,9 +166,11 @@ function SkillsMenu() {
       "div",
       { className: "skills-preview", "aria-hidden": true },
       h("span", { className: "preview-kicker" }, "CORE TECHNOLOGIES"),
-      h("p", null, "Java · Spring Boot · React · JavaScript · SQL"),
+      h("p", null, "Java · Spring Boot · React · SQL"),
       h("span", { className: "preview-kicker" }, "PROJECT EXPERIENCE"),
       h("p", null, "Tailwind CSS · PHP · MySQL · Python · Streamlit"),
+      h("span", { className: "preview-kicker" }, "CURRENTLY LEARNING"),
+      h("p", null, "JavaScript"),
       h("span", { className: "preview-kicker" }, "LEARNING GOALS"),
       h("p", null, "TypeScript · REST APIs · JUnit · Docker"),
       h("span", { className: "preview-link" }, "Explore skills →"),
@@ -403,8 +405,9 @@ function Skills() {
       h(
         "div",
         { className: "skill-box" },
-        h("div", { className: "eyebrow" }, "GROWTH"),
-        h("h3", null, "What I plan to learn next"),
+        h("div", { className: "eyebrow" }, "CURRENTLY LEARNING"),
+        h("h3", null, "JavaScript"),
+        h("h4", { className: "eyebrow", style: { gridColumn: "1 / -1" } }, "Learning goals"),
         h(
           "p",
           null,
