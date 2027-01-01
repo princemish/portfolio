@@ -51,23 +51,54 @@ function BehindWebsite() {
   );
 }
 const skillGroups = [
-  { title: "Frontend", items: ["HTML", "CSS", "React", "Tailwind CSS"] },
-  { title: "Backend", items: ["Java", "Spring Boot", "PHP", "Python"] },
-  { title: "Databases", items: ["SQL", "MySQL", "PostgreSQL"] },
-  { title: "Tools & hosting", items: ["Git", "GitHub", "GitHub Pages", "Apache"] },
+  {
+    title: "Java & backend",
+    category: "Backend & data",
+    icon: "M3 4h18v6H3zM3 14h18v6H3zM6 7h1m-1 10h1",
+    items: ["Java", "Spring Boot", "PHP"],
+    detail: "I used PHP to handle room requests and manage student records.",
+    link: ["Hostel Management System", "#project-02"],
+  },
+  {
+    title: "JavaScript & frontend",
+    category: "Frontend",
+    icon: "M8 6l-6 6 6 6m8-12 6 6-6 6M14 3l-4 18",
+    items: ["HTML", "CSS", "React", "Tailwind CSS"],
+    detail: "I'm learning JavaScript. This portfolio uses React for project filters and Tailwind CSS for responsive layouts.",
+    link: ["Behind This Website", "#behind"],
+  },
+  {
+    title: "Relational databases",
+    category: "Backend & data",
+    icon: "M3 6a9 3.5 0 1 0 18 0 9 3.5 0 1 0-18 0M3 6v12a9 3.5 0 0 0 18 0V6M3 12a9 3.5 0 0 0 18 0",
+    items: ["SQL", "MySQL", "PostgreSQL"],
+    detail: "I used MySQL for hostel records and completed PostgreSQL training through IIT Bombay’s Spoken Tutorial.",
+  },
+  {
+    title: "Python & machine learning",
+    category: "Backend & data",
+    icon: "M3 20V4m0 16h18M6 15l5-6 4 3 6-8M17 4h4v4",
+    items: ["Python", "Streamlit", "SVM", "Logistic regression"],
+    detail: "I built a Streamlit interface that passes form inputs to trained classification models.",
+    link: ["Multiple Disease Prediction", "#project-01"],
+  },
+  {
+    title: "Version control & hosting",
+    category: "Tools",
+    icon: "M6 8v8m0-8a3 3 0 1 0 0-6 3 3 0 1 0 0 6m0 14a3 3 0 1 0 0-6 3 3 0 1 0 0 6M9 18c8 0 9-4 9-9m0 0a3 3 0 1 0 0-6 3 3 0 1 0 0 6",
+    items: ["Git", "GitHub", "GitHub Pages", "Apache"],
+    detail: "I track changes with Git and publish this site from the main branch on GitHub Pages.",
+    link: ["Portfolio source", "https://github.com/princemish/portfolio"],
+  },
+  {
+    title: "API testing & delivery",
+    category: "Tools",
+    icon: "M12 2l8 3v7q0 6-8 10-8-4-8-10V5zM8 12l3 3 5-6",
+    goal: true,
+    items: ["REST APIs", "Postman", "JUnit", "Docker", "GitHub Actions"],
+    detail: "My next goal is to connect React to a Spring Boot API, test it with Postman and JUnit, then automate deployment.",
+  },
 ];
-const focusGroups = [
-  { title: "Frontend development", items: ["TypeScript", "Accessibility", "React Testing Library"] },
-  { title: "API design & security", items: ["REST APIs", "Spring Security", "Postman"] },
-  { title: "Java build, data & testing", items: ["Spring Data JPA", "JUnit", "Mockito", "Maven"] },
-  { title: "Deployment & CI/CD", items: ["Linux", "Docker", "GitHub Actions"] },
-];
-function skillGroup(group) {
-  return h("div", { className: "focus-group", key: group.title },
-    h("h4", null, group.title),
-    chips(group.items),
-  );
-}
 /* Shared helpers render technology chips and section headings. */
 const chips = (items) =>
   h(
@@ -166,13 +197,13 @@ function SkillsMenu() {
       "div",
       { className: "skills-preview", "aria-hidden": true },
       h("span", { className: "preview-kicker" }, "CORE TECHNOLOGIES"),
-      h("p", null, "Java · Spring Boot · React · SQL"),
+      h("p", null, "Java · Spring Boot · React · SQL · Git"),
       h("span", { className: "preview-kicker" }, "PROJECT EXPERIENCE"),
       h("p", null, "Tailwind CSS · PHP · MySQL · Python · Streamlit"),
       h("span", { className: "preview-kicker" }, "CURRENTLY LEARNING"),
       h("p", null, "JavaScript"),
       h("span", { className: "preview-kicker" }, "LEARNING GOALS"),
-      h("p", null, "TypeScript · REST APIs · JUnit · Docker"),
+      h("p", null, "REST APIs · Postman · JUnit · Docker · GitHub Actions"),
       h("span", { className: "preview-link" }, "Explore skills →"),
     ),
   );
@@ -373,48 +404,36 @@ function About() {
   );
 }
 function Skills() {
-  return h(
-    "section",
-    { id: "skills", className: "wrap section" },
-    sectionHeading(
-      "03 / TOOLKIT",
-      "Skills in practice.",
-      "Technologies I use in projects and topics I am exploring.",
+  const [active, setActive] = React.useState("All");
+  const filters = ["All", "Frontend", "Backend & data", "Tools"];
+  const visible = skillGroups.filter(group => active === "All" || group.category === active);
+  return h("section", { id: "skills", className: "wrap section" },
+    sectionHeading("03 / TOOLKIT", "Tech & tools.", "My full-stack focus is Java and Spring Boot on the backend, with JavaScript and React on the frontend."),
+    h("div", { className: "project-filters", role: "group", "aria-label": "Filter technologies" },
+      filters.map(label => h("button", {
+        key: label,
+        type: "button",
+        className: active === label ? "is-active" : "",
+        "aria-pressed": active === label,
+        onClick: () => setActive(label),
+      }, label)),
     ),
-    h(
-      "div",
-      { className: "skill-grid" },
-      h(
-        "div",
-        { className: "skill-box" },
-        h("div", { className: "eyebrow" }, "EXPERIENCE"),
-        h("h3", null, "Full-stack development"),
-        h("p", null, "My coursework and projects cover web interfaces, server-side development and relational databases."),
-        h("div", { className: "stack-groups" }, skillGroups.map(skillGroup)),
-        h("a", { className: "textlink source-link", href: "#behind" }, "How I built this site ↓"),
-        ...projects.map(project =>
-          h("div", { className: "focus-group", key: project.id },
-            h("h4", null, h("a", {
-              className: "entry",
-              href: "#project-" + project.id,
-            }, project.title + " ↗")),
-            h("p", null, project.stack.join(" · ")),
-          ),
-        ),
-      ),
-      h(
-        "div",
-        { className: "skill-box" },
-        h("div", { className: "eyebrow" }, "CURRENTLY LEARNING"),
-        h("h3", null, "JavaScript"),
-        h("h4", { className: "eyebrow", style: { gridColumn: "1 / -1" } }, "Learning goals"),
-        h(
-          "p",
-          null,
-          "My next goal is to connect a React interface to a Spring Boot API, test it and automate deployment.",
-        ),
-        focusGroups.map(skillGroup),
-      ),
+    h("div", { className: "tech-grid", "aria-live": "polite" },
+      visible.map(group => h("article", { className: "tech-card", key: group.title },
+        h("svg", {
+          viewBox: "0 0 24 24", width: 28, height: 28, fill: "none",
+          stroke: "currentColor", strokeWidth: 1.6, strokeLinecap: "round",
+          strokeLinejoin: "round", "aria-hidden": true,
+        }, h("path", { d: group.icon })),
+        group.goal && h("span", { className: "eyebrow" }, "Learning goals"),
+        h("h3", null, group.title),
+        chips(group.items),
+        h("p", null, group.detail),
+        group.link && h("a", {
+          className: group.link[1].startsWith("#project-") ? "entry" : "textlink",
+          href: group.link[1],
+        }, group.link[0] + " ↗"),
+      )),
     ),
   );
 }

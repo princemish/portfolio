@@ -1200,12 +1200,24 @@ html { scroll-padding-top: 84px; }
   .project:hover::after { opacity: 1; }
 }
 
-.stack-groups {
+.tech-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 235px), 1fr));
-  gap: 0 24px;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 310px), 1fr));
+  gap: 18px;
 }
-.stack-groups .chips,
-.skill-box .focus-group .chips {
-  margin-top: 12px;
+.tech-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: clamp(20px, 2.4vw, 32px);
+  background: linear-gradient(145deg, #122d23, #0b1b16);
+  border: 1px solid var(--line);
+  border-radius: 20px;
 }
+.tech-card svg { color: var(--lime); }
+.tech-card .eyebrow { margin-top: 18px; }
+.tech-card h3 { margin-top: 13px; font-size: 21px; }
+.tech-card .chips { margin: 16px 0; }
+.tech-card p { color: var(--muted); line-height: 1.65; font-size: 15px; margin-bottom: 18px; }
+.tech-card a { margin-top: auto; color: var(--lime); font-size: 14px; font-weight: 600; }
+.tech-card a:hover { text-decoration: underline; }
