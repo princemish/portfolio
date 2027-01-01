@@ -1199,3 +1199,13 @@ html { scroll-padding-top: 84px; }
   }
   .project:hover::after { opacity: 1; }
 }
+
+.stack-groups {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 235px), 1fr));
+  gap: 0 24px;
+}
+.stack-groups .chips,
+.skill-box .focus-group .chips {
+  margin-top: 12px;
+}

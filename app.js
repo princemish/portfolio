@@ -50,27 +50,24 @@ function BehindWebsite() {
     ),
   );
 }
-const resumeSkills = [
-  "Java",
-  "Spring Boot",
-  "SQL",
-  "HTML",
-  "CSS",
-  "Git",
-  "Python",
-  "PHP",
-  "MySQL",
-  "Apache",
-  "phpMyAdmin",
-  "Streamlit",
-  "PostgreSQL",
+const skillGroups = [
+  { title: "Frontend", items: ["HTML", "CSS", "JavaScript", "React", "Tailwind CSS"] },
+  { title: "Backend", items: ["Java", "Spring Boot", "PHP", "Python"] },
+  { title: "Databases", items: ["SQL", "MySQL", "PostgreSQL"] },
+  { title: "Tools & hosting", items: ["Git", "GitHub", "GitHub Pages", "Apache"] },
 ];
 const focusGroups = [
-  { title: "Frontend", items: ["TypeScript", "Next.js", "Accessibility"] },
-  { title: "Backend", items: ["Node.js", "REST APIs", "Authentication"] },
-  { title: "Deployment", items: ["Docker", "GitHub Actions"] },
-  { title: "AI applications", items: ["LLM APIs", "RAG"] },
+  { title: "Frontend development", items: ["TypeScript", "Accessibility", "React Testing Library"] },
+  { title: "API design & security", items: ["REST APIs", "Spring Security", "Postman"] },
+  { title: "Java build, data & testing", items: ["Spring Data JPA", "JUnit", "Mockito", "Maven"] },
+  { title: "Deployment & CI/CD", items: ["Linux", "Docker", "GitHub Actions"] },
 ];
+function skillGroup(group) {
+  return h("div", { className: "focus-group", key: group.title },
+    h("h4", null, group.title),
+    chips(group.items),
+  );
+}
 /* Shared helpers render technology chips and section headings. */
 const chips = (items) =>
   h(
@@ -168,12 +165,12 @@ function SkillsMenu() {
     h(
       "div",
       { className: "skills-preview", "aria-hidden": true },
-      h("span", { className: "preview-kicker" }, "ON MY RESUME"),
-      h("p", null, resumeSkills.join(" · ")),
+      h("span", { className: "preview-kicker" }, "CORE TECHNOLOGIES"),
+      h("p", null, "Java · Spring Boot · React · JavaScript · SQL"),
       h("span", { className: "preview-kicker" }, "PROJECT EXPERIENCE"),
-      h("p", null, "Python · PHP · React · Tailwind CSS"),
-      h("span", { className: "preview-kicker" }, "AREAS TO EXPLORE"),
-      h("p", null, "Node.js · LLM APIs · RAG"),
+      h("p", null, "Tailwind CSS · PHP · MySQL · Python · Streamlit"),
+      h("span", { className: "preview-kicker" }, "LEARNING GOALS"),
+      h("p", null, "TypeScript · REST APIs · JUnit · Docker"),
       h("span", { className: "preview-link" }, "Explore skills →"),
     ),
   );
@@ -389,9 +386,9 @@ function Skills() {
         "div",
         { className: "skill-box" },
         h("div", { className: "eyebrow" }, "EXPERIENCE"),
-        h("h3", null, "Tools and projects"),
-        h("p", null, "Languages, databases and tools I've worked with."),
-        chips([...resumeSkills, "React", "Tailwind CSS"]),
+        h("h3", null, "Full-stack development"),
+        h("p", null, "My coursework and projects cover web interfaces, server-side development and relational databases."),
+        h("div", { className: "stack-groups" }, skillGroups.map(skillGroup)),
         h("a", { className: "textlink source-link", href: "#behind" }, "How I built this site ↓"),
         ...projects.map(project =>
           h("div", { className: "focus-group", key: project.id },
@@ -407,21 +404,13 @@ function Skills() {
         "div",
         { className: "skill-box" },
         h("div", { className: "eyebrow" }, "GROWTH"),
-        h("h3", null, "Full-stack + AI focus areas"),
+        h("h3", null, "What I plan to learn next"),
         h(
           "p",
           null,
-          "Areas to explore and develop further across frontend, backend and AI applications.",
+          "My next goal is to connect a React interface to a Spring Boot API, test it and automate deployment.",
         ),
-        focusGroups.map((group) =>
-          h(
-            "div",
-            { className: "focus-group", key: group.title },
-            h("h4", null, group.title),
-
-            chips(group.items),
-          ),
-        ),
+        focusGroups.map(skillGroup),
       ),
     ),
   );
