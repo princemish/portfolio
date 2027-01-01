@@ -5,26 +5,26 @@ const projects = [
   {
     id: "01",
     kind: "one",
-    stack: "Streamlit · Python",
-    implementation: "I trained the models in Google Colab. The form routes diabetes and Parkinson’s inputs to support vector machines and heart disease inputs to logistic regression.",
+    stack: ["Streamlit","Python"],
+    notes: ["A Streamlit form collects the measurements for the selected condition.", "I trained support vector machines for diabetes and Parkinson’s and a logistic regression model for heart disease in Google Colab.", "The app displays the model’s classification for the submitted values. This is an academic prototype."],
     label: "Predictive analytics",
     flow: ["Health inputs", "Trained model", "Prediction"],
     shortcut: "Health analytics",
     title: "Multiple Disease Prediction",
     description:
-      "The app takes health measurements and runs a classification model for diabetes, heart disease or Parkinson’s disease.",
+      "Each condition needs different measurements. I built a single interface that adapts the form to the selected condition.",
   },
   {
     id: "02",
     kind: "two",
-    stack: "PHP · MySQL",
-    implementation: "Apache serves the PHP forms. Registration creates a student record in MySQL that staff use to track room assignments and payments. I managed the tables with phpMyAdmin.",
+    stack: ["PHP","MySQL"],
+    notes: ["Students register, check vacancies and request a room through PHP forms served by Apache.", "MySQL stores student and allocation records. I used phpMyAdmin to manage the tables.", "Staff review requests, assign rooms, record payments and follow up on complaints."],
     label: "Web application / Management",
     flow: ["Room requests", "Student records", "Admin dashboard"],
     shortcut: "Campus housing",
     title: "Hostel Management System",
     description:
-      "Students check room availability and submit requests. Hostel staff manage allocations, record payments and follow up on complaints.",
+      "I connected student requests and hostel administration so staff can track a room from enquiry to allocation.",
   },
 ];
 function BehindWebsite() {
@@ -105,6 +105,7 @@ const sectionHeading = (number, title, description) =>
   );
 /* ProjectCard presents one project from the data above. */
 function ProjectCard({ project }) {
+  const [stepIndex, choose] = React.useState(0);
   return h(
     "article",
     {
@@ -124,20 +125,20 @@ function ProjectCard({ project }) {
     },
     h(
       "div",
-      { className: "preview " + project.kind, "aria-hidden": true },
+      { className: "preview " + project.kind },
       h("span", { className: "preview-tag" }, project.label),
       h("span", { className: "preview-number" }, project.id),
       h(
         "div",
         { className: "preview-flow" },
-        h("span", { className: "flow-label" }, "Project at a glance"),
+        h("span", { className: "flow-label" }, "Explore the workflow"),
         h(
           "div",
-          { className: "flow-steps" },
+          { className: "flow-steps", role: "group", "aria-label": project.title },
           project.flow.map((step, i) =>
             h(
-              "div",
-              { className: "flow-step", key: step },
+              "button",
+              { className: "flow-step", key: step, onClick: () => choose(i), "aria-pressed": stepIndex === i },
               h("small", null, "0" + (i + 1)),
               h("strong", null, step),
             ),
@@ -151,11 +152,12 @@ function ProjectCard({ project }) {
       h(
         "div",
         { className: "project-meta" },
-        project.stack,
+        chips(project.stack),
       ),
       h("h3", null, project.title),
       h("p", null, project.description),
-      h("details", null, h("summary", null, "How it works"), h("p", null, project.implementation)),
+      h("div", { className: "step-note", "aria-live": "polite" },
+        h("small", null, "Step 0" + (stepIndex + 1)), h("p", null, project.notes[stepIndex])),
 
     ),
   );
@@ -224,7 +226,7 @@ function Hero() {
       h("div",null,
         h("div",{className:"status"},"Open to full-time roles"),
         h("h1",null,"Prince ",h("em",null,"Mishra.")),
-        h("p",{className:"lead"},"Full-stack developer · MCA graduate · Mumbai"),
+        h("p",{className:"lead"},h("strong",null,"Full-Stack Developer"),"I build web apps with Java, JavaScript and SQL, from responsive interfaces to backend services."),
         h("div",{className:"actions"},
           h("a",{className:"button",href:"#work"},"Explore my work ↘"),
           h("a",{className:"button secondary",onClick:openResume,href:"Prince%20resume.pdf",target:"_blank",rel:"noopener"},"View resume ↗")))),
@@ -340,33 +342,88 @@ function Terminal() {
 function Journey() {
   const entries = [
     ["Education · 2025", "Master of Computer Applications", "University of Mumbai · TIMSCDR"],
-    ["HackerRank · 18 Mar 2025", "Java (Basic)", "View certificate ↗", "https://www.hackerrank.com/certificates/ac0d6b795a3b"],
+    ["HackerRank · 16 Feb 2025", "Java (Basic)", "View certificate ↗", "https://www.hackerrank.com/certificates/ac0d6b795a3b"],
     ["IIT Bombay · Spoken Tutorial", "PostgreSQL RDBMS", "Request certificate ↗", "mailto:pm7264947259@gmail.com?subject=PostgreSQL%20certificate%20request"],
     ["Community", "DLLE volunteer", "I helped organize events that brought students and alumni together."]
   ];
   return h("div", { className: "journey" }, entries.map(([label,title,body,url]) =>
     h("details", { key: title },
-      h("summary", null, h("small", null, label), h("strong", null, title)),
+      h("summary", null,
+        url && h("img", { src: url.startsWith("https") ? "icons/hr.png" : "icons/iit.png", width: 38, height: 38, alt: "", loading: "lazy" }),
+        h("small", null, label), h("strong", null, title)),
+      url?.startsWith("https") && h("img", { className: "cert", loading: "lazy", src: "java-certificate.webp", alt: "Prince Mishra’s Java (Basic) certificate from HackerRank" }),
       url ? h("a", { href: url, target: "_blank", rel: "noopener" }, body) : h("p", null, body))));
 }
 
+// Load public data near the section and retain the last successful response.
+const fallbackActivity = {
+  date: "2027-01-01", counts: [0,2,0,0,0,0,0,0,0,7,0,0,3,7],
+  repos: ["calculate","portfolio"], stars: 0, forks: 0
+};
+async function publicJSON(url) {
+  const response = await fetch(url, { referrerPolicy: "no-referrer", signal: AbortSignal.timeout(8000) });
+  if (!response.ok) throw Error("Activity unavailable");
+  return response.json();
+}
+async function getActivity() {
+  const [calendar, repos] = await Promise.all([
+    publicJSON("https://github-contributions-api.jogruber.de/v4/princemish?y=last"),
+    publicJSON("https://api.github.com/users/princemish/repos?sort=updated&per_page=100")
+  ]);
+  const days = calendar.contributions.slice(-14);
+  if (days.length !== 14 || !days.every(d => Number.isSafeInteger(d.count) && d.count >= 0) ||
+      !Number.isFinite(Date.parse(days[13].date)) || days[13].date < fallbackActivity.date ||
+      !Array.isArray(repos) || !repos.length) throw Error("Incomplete data");
+  return {
+    date: days[13].date, counts: days.map(d => d.count),
+    repos: repos.map(r => r.name),
+    stars: repos.reduce((n,r) => n + r.stargazers_count, 0),
+    forks: repos.reduce((n,r) => n + r.forks_count, 0),
+    saved: Date.now()
+  };
+}
 function Activity() {
-  // Daily contributions from github.com/users/princemish/contributions, starting Dec 19.
-  const days = [0,2,0,0,0,0,0,0,0,7,0,0,3,6];
-  const [caption, setCaption] = React.useState("18 contributions · 19 Dec 2026 – 1 Jan 2027");
-  return h("section", { className: "wrap section activity", id: "activity" },
+  const [data, setData] = React.useState(fallbackActivity);
+  const [selected, select] = React.useState(null);
+  const ref = React.useRef(null);
+  React.useEffect(() => {
+    const observer = new IntersectionObserver(async ([entry]) => {
+      if (!entry.isIntersecting) return;
+      observer.disconnect();
+      const key = "princemish-activity-v1";
+      try {
+        const cached = JSON.parse(localStorage.getItem(key));
+        if (cached?.counts?.length === 14 && Array.isArray(cached.repos) && cached.date >= fallbackActivity.date) {
+          setData(cached);
+          if (Date.now() - cached.saved < 3600000) return;
+        }
+      } catch {}
+      try {
+        const fresh = await getActivity();
+        setData(fresh);
+        localStorage.setItem(key, JSON.stringify(fresh));
+      } catch { /* Keep the dated snapshot when offline or rate limited. */ }
+    }, { rootMargin: "350px" });
+    observer.observe(ref.current);
+    return () => observer.disconnect();
+  }, []);
+  const date = i => new Date(Date.parse(data.date) - (13-i)*86400000)
+    .toLocaleDateString("en-GB", { day:"numeric", month:"short", year:"numeric", timeZone:"UTC" });
+  const label = i => date(i) + " · " + data.counts[i] + (data.counts[i] === 1 ? " contribution" : " contributions");
+  const total = data.counts.reduce((a,b) => a+b, 0);
+  return h("section", { ref, className: "wrap section activity", id: "activity" },
     h("div", null, h("h2", null, "GitHub activity"),
-      h("a", { href: "https://github.com/princemish", target: "_blank", rel: "noopener" }, "@princemish ↗")),
+      h("a", { href: "https://github.com/princemish", target: "_blank", rel: "noopener" }, "@princemish ↗"),
+      h("p", null, data.repos.length + " public repos · " + data.stars + " stars · " + data.forks + " forks"),
+      h("small", null, "Updated " + date(13))),
     h("div", null,
-      h("output", null, caption),
-      h("div", { className: "bars" }, days.map((count,i) => {
-        const label = (i === 13 ? "1 Jan 2027" : (19+i) + " Dec 2026") + " · " + count + " contributions";
-        return h("button", { key: i, "aria-label": label, onClick: () => setCaption(label),
-          onFocus: () => setCaption(label), onMouseEnter: () => setCaption(label),
-          style: { "--height": (4 + count * 8) + "px" } });
-      })),
-      h("nav", { "aria-label": "Public repositories" }, ["calculate","portfolio"].map(name =>
-        h("a", { key: name, href: "https://github.com/princemish/" + name, target: "_blank", rel: "noopener" }, name + " ↗")))));
+      h("output", null, selected === null ? total + " contributions in 14 days" : label(selected)),
+      h("div", { className: "bars", onMouseLeave: () => select(null), onBlur: () => select(null) },
+        data.counts.map((count,i) => h("button", { key: i, "aria-label": label(i),
+          onClick: () => select(i), onFocus: () => select(i), onMouseEnter: () => select(i),
+          style: { "--height": (4 + 56 * count / Math.max(1,...data.counts)) + "px" } }))),
+      h("nav", { "aria-label": "Public repositories" }, data.repos.slice(0,3).map(name =>
+        h("a", { key: name, href: "https://github.com/princemish/" + encodeURIComponent(name), target: "_blank", rel: "noopener" }, name + " ↗")))));
 }
 
 function About() {
@@ -374,7 +431,7 @@ function About() {
     h("div", null,
       h("div", { className: "eyebrow" }, "02 / ABOUT ME"),
       h("h2", null, "How I ", h("span", { className: "accent" }, "work.")),
-      h("p", { className: "about-copy" }, "I trace a feature from the first click to the database. For a room request, that means thinking about what a student sees and what staff need to make an allocation."),
+      h("p", { className: "about-copy" }, "I start with a question a user needs answered. For a student choosing a room, it’s “Which rooms still have a bed?” That question shapes the query and the choices on screen."),
       h(Terminal)),
     h(Journey));
 }
@@ -413,11 +470,12 @@ function Contact() {
     { id: "contact", className: "wrap contact" },
     h("div", null,
       h("h2", null, "Let's talk."),
+      h("p", null, "Based in Mumbai, India"),
 
     ),
     h("nav", { className: "contact-links", "aria-label": "Professional contact" },
       h("a", { className: "button", href: "mailto:pm7264947259@gmail.com" }, "Email me ↗"),
-      ...socialLinks.filter(profile => profile.label === "LinkedIn").map(profileLink),
+      profileLink({ label: "LinkedIn", href: "https://www.linkedin.com/in/princemishra27/" }),
 
     ),
   );
@@ -429,35 +487,10 @@ function Footer() {
   return h("footer", { className: "wrap footer" },
     h("span", null, "© " + new Date().getFullYear() + " Prince Mishra"),
     h("nav", { className: "footer-links", "aria-label": "More links" },
-      ...socialLinks.filter(profile => ["Instagram", "X"].includes(profile.label)).map(profileLink),
-      profileLink({ label: "Buy me a coffee", href: "https://buymeacoffee.com/princemishra" }),
       h("a", { href: "#top" }, "Back to top ↑"),
     ),
   );
 }
-/* Social profiles for staying connected. */
-const socialLinks = [
-  {
-    label: "LinkedIn",
-    handle: "princemishra27",
-    href: "https://www.linkedin.com/in/princemishra27/",
-  },
-  {
-    label: "Instagram",
-    handle: "@itz._prince.mishra",
-    href: "https://www.instagram.com/itz._prince.mishra/",
-  },
-  {
-    label: "X",
-    handle: "@PrinceMishra27",
-    href: "https://x.com/PrinceMishra27",
-  },
-  {
-    label: "GitHub",
-    handle: "@princemish",
-    href: "https://github.com/princemish",
-  },
-];
 /* A slim guide tracks reading progress without affecting navigation. */ function ReadingProgress() {
   const [progress, setProgress] = React.useState(0);
   React.useEffect(() => {

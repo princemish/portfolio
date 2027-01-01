@@ -1260,3 +1260,40 @@ details[open] summary::after { content:'−' }
     .console-box code span { animation:lineIn linear both; animation-timeline:view(); animation-range:entry 0% entry calc(70px + var(--step) * 24px) }
   }
 }
+
+/* Keep the introduction clear of the portrait. */
+.hero .lead { max-width:min(48vw,465px); font-size:17px; line-height:1.45 }
+.lead strong { display:block; color:var(--ink); font-size:1.23em; margin-bottom:4px }
+.hero .actions { margin-top:16px }
+@media(max-width:760px) {
+  .hero .lead { max-width:53vw; font-size:13px }
+  .hero h1 { margin:13px 0 }
+  .hero { padding:14px 0 }
+  .hero .actions { gap:3px }
+}
+:where(a,button,summary,input):focus-visible { outline:3px solid var(--lime); outline-offset:3px }
+.flow-step { cursor:pointer; text-align:left; font:inherit; justify-content:center }
+.flow-step[aria-pressed=true],.flow-step:hover { background:#204c3e; border-color:var(--lime); box-shadow:inset 0 0 18px #93e8b61c }
+.flow-step[aria-pressed=true] small:after { content:'  •'; color:var(--lime) }
+.project-meta .chips { margin:0; gap:8px; letter-spacing:normal; text-transform:none }
+.project-meta .chips span { font-size:13px }
+.step-note { border-top:1px solid var(--line); margin-top:20px; padding-top:16px; min-height:145px }
+.step-note small { font:600 12px monospace; color:var(--lime) }
+.step-note p { margin-top:8px; font-size:15px }
+.tech-card .chips { gap:9px; margin-bottom:0 }
+.chips img { flex:none; object-fit:contain }
+.journey summary img { float:left; margin:4px 12px 5px 0; background:#fff; padding:3px; border-radius:9px }
+.journey .cert { clear:both; display:block; width:100%; height:auto; border-radius:8px; margin:16px 0 8px }
+.activity small { display:block; color:var(--muted); margin-top:6px }
+.activity nav { flex-wrap:wrap; overflow-wrap:anywhere }
+.activity > div { min-width:0 }
+@media(prefers-reduced-motion:no-preference) {
+  .flow-step,.tech-card,.chips img,.bars button:after { transition:background-color .2s,border-color .2s,transform .2s,box-shadow .2s }
+  .tech-card:hover { border-color:#93e8b695; box-shadow:0 8px 24px #52efaf0d }
+  .chips span:hover img { transform:translateY(-2px) }
+  .bars button:hover:after { transform:translateY(-3px) }
+  .button:active { transform:scale(.98) }
+  @supports (animation-timeline:view()) {
+    .section h2 { animation:lineIn linear both; animation-timeline:view(); animation-range:entry 0% entry 85% }
+  }
+}
