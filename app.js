@@ -35,18 +35,21 @@ const projects = [
     ],
   },
 ];
-const portfolio = {
-  id: "03",
-  title: "Developer Portfolio",
-  description: "I built this site with React components and Tailwind utilities for the responsive project grid. The Doctor Doom portrait uses layered CSS transforms and canvas smoke.",
-  stack: ["React", "Tailwind CSS", "Canvas", "GitHub Pages"],
-  highlights: [
-    "The animation pauses when the portrait leaves the viewport.",
-    "Responsive AVIF images reduced the background download from 26.8 MB to 121 KB in a 1080p test.",
-    "The full page transferred about 249 KB in a local cold-load test at 1440 × 900.",
-  ],
-};
-const allProjects = [...projects, portfolio];
+function BehindWebsite() {
+  return h("section", { id: "behind", className: "wrap behind section" },
+    h("div", null,
+      h("h2", null, "Behind This Website"),
+      h("p", null, "I used React to filter projects and Tailwind CSS to adapt the grid to smaller screens. The portrait combines moving fabric layers, reflected light and smoke drawn on a canvas. It pauses when you scroll past it."),
+      h("a", { className: "textlink source-link", href: "https://github.com/princemish/portfolio",
+        target: "_blank", rel: "noopener noreferrer" }, "View source on GitHub ↗"),
+    ),
+    h("div", { className: "art-size" },
+      h("strong", null, "26.8 MB → 121 KB"),
+      h("p", null, "Background download at 1080p after switching from a 5K PNG to responsive AVIF images."),
+      h("p", null, "The whole page transferred about 250 KB in a local test at 1440 × 900."),
+    ),
+  );
+}
 const resumeSkills = [
   "Java",
   "Spring Boot",
@@ -63,70 +66,10 @@ const resumeSkills = [
   "PostgreSQL",
 ];
 const focusGroups = [
-  {
-    title: "Frontend",
-    description: "Interfaces that work well across devices and for everyone.",
-    items: [
-      "Responsive HTML & CSS",
-      "Accessibility",
-      "JavaScript & DOM",
-      "Async JS & fetch",
-      "TypeScript",
-      "Advanced React patterns",
-      "Next.js & SSR",
-    ],
-  },
-  {
-    title: "Backend & data",
-    description: "The services, storage and safeguards behind an application.",
-    items: [
-      "Node.js & Express",
-      "REST APIs",
-      "API validation & security",
-      "Testing & debugging",
-      "PostgreSQL & schema design",
-      "Prisma & migrations",
-      "MongoDB & Mongoose",
-      "Authentication & authorization",
-      "WebSockets",
-    ],
-  },
-  {
-    title: "Delivery & systems",
-    description: "From local development to reliable deployment.",
-    items: [
-      "Git & GitHub workflows",
-      "Linux & networking",
-      "Docker & Compose",
-      "GitHub Actions & CI/CD",
-      "AWS & cloud deployment",
-      "Caching & monitoring",
-      "System design (LLD/HLD)",
-    ],
-  },
-  {
-    title: "AI applications",
-    description:
-      "Connecting language models to useful, responsible product experiences.",
-    items: [
-      "Generative AI",
-      "LLM APIs & streaming",
-      "Prompt design & evaluation",
-      "RAG & retrieval",
-      "Embeddings & vector databases",
-      "Tool calling",
-      "AI application safety",
-    ],
-  },
-  {
-    title: "Engineering foundations",
-    description: "Patterns and problem-solving that support the whole stack.",
-    items: [
-      "OOP & design patterns",
-      "Concurrency",
-      "Data structures & algorithms",
-    ],
-  },
+  { title: "Frontend", items: ["TypeScript", "Next.js", "Accessibility"] },
+  { title: "Backend", items: ["Node.js", "REST APIs", "Authentication"] },
+  { title: "Deployment", items: ["Docker", "GitHub Actions"] },
+  { title: "AI applications", items: ["LLM APIs", "RAG"] },
 ];
 /* Shared helpers render technology chips and section headings. */
 const chips = (items) =>
@@ -151,8 +94,22 @@ const sectionHeading = (number, title, description) =>
 function ProjectCard({ project }) {
   return h(
     "article",
-    { className: "project", id:"project-"+project.id },
-    project !== portfolio && h(
+    {
+      className: "project",
+      id: "project-" + project.id,
+      onPointerMove(event) {
+        if (event.pointerType !== "mouse" || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+        const card = event.currentTarget;
+        const rect = card.getBoundingClientRect();
+        const x = (event.clientX - rect.left) / rect.width;
+        const y = (event.clientY - rect.top) / rect.height;
+        card.style.setProperty("--x", x * 100 + "%");
+        card.style.setProperty("--y", y * 100 + "%");
+        card.style.setProperty("--pitch", (0.5 - y) * 4 + "deg");
+        card.style.setProperty("--turn", (x - 0.5) * 4 + "deg");
+      },
+    },
+    h(
       "div",
       { className: "preview " + project.kind, "aria-hidden": true },
       h("span", { className: "preview-tag" }, project.label),
@@ -198,12 +155,6 @@ function ProjectCard({ project }) {
         ),
       ),
       chips(project.stack),
-      project === portfolio && h("a", {
-        className: "textlink source-link",
-        href: "https://github.com/princemish/portfolio",
-        target: "_blank",
-        rel: "noopener noreferrer",
-      }, "View source on GitHub ↗"),
     ),
   );
 }
@@ -228,9 +179,41 @@ function SkillsMenu() {
   );
 }
 function Header() {
+  const header = React.useRef(null);
+  React.useEffect(() => {
+    const bar = header.current;
+    const links = [...bar.querySelectorAll("a[href]")];
+    const sections = links.map(link => document.querySelector(link.hash));
+    function position(link) {
+      const rect = link.getBoundingClientRect();
+      const left = rect.left - bar.getBoundingClientRect().left;
+      bar.style.setProperty("--tab-left", left + "px");
+      bar.style.setProperty("--tab-width", rect.width + "px");
+    }
+    function update() {
+      const atEnd = window.scrollY + innerHeight >= document.documentElement.scrollHeight - 2;
+      const current = atEnd ? links.length - 1 : sections.findLastIndex(section =>
+        section && section.getBoundingClientRect().top <= innerHeight * 0.32);
+      const active = links[Math.max(0, current)];
+      links.forEach(link => {
+        if (link === active) link.setAttribute("aria-current", "location");
+        else link.removeAttribute("aria-current");
+      });
+      position(active);
+      bar.classList.toggle("scrolled", scrollY > 12);
+    }
+    update();
+    document.fonts.ready.then(update);
+    window.addEventListener("scroll", update, { passive: true });
+    window.addEventListener("resize", update);
+    return () => {
+      window.removeEventListener("scroll", update);
+      window.removeEventListener("resize", update);
+    };
+  }, []);
   return h(
     "header",
-    { className: "wrap nav" },
+    { className: "wrap nav", ref: header },
     h(
       "a",
       { href: "#top", className: "logo", "aria-label": "Prince Mishra home" },
@@ -286,12 +269,11 @@ function Work() {
     { id: "all", label: "All work" },
     { id: "01", label: "AI / ML" },
     { id: "02", label: "Management" },
-    { id: "03", label: "Frontend" },
   ];
   const visibleProjects =
     filter === "all"
-      ? allProjects
-      : allProjects.filter((project) => project.id === filter);
+      ? projects
+      : projects.filter((project) => project.id === filter);
   return h(
     "section",
     { id: "work", className: "wrap section" },
@@ -341,13 +323,13 @@ function About() {
       h(
         "h2",
         null,
-        "Curious by nature. ",
-        h("span", { className: "accent" }, "Builder by choice."),
+        "Hi, I’m ",
+        h("span", { className: "accent" }, "Prince."),
       ),
       h(
         "p",
         { className: "about-copy" },
-        "I'm Prince, a software enthusiast who enjoys learning, solving problems and turning ideas into useful applications. I'm looking for a full-time software role where I can contribute and grow.",
+        "I completed my MCA at TIMSCDR in Mumbai in 2025. I like working on both sides of a web app. For my hostel project, that meant connecting a student’s room request to the dashboard where staff manage allocations.",
       ),
       h(
         "a",
@@ -367,7 +349,7 @@ function About() {
         "div",
         { className: "detail" },
         h("small", null, "Education / 2025"),
-        h("h3", null, "Master of Computer Application"),
+        h("h3", null, "Master of Computer Applications"),
         h("p", null, "Mumbai University · TIMSCDR"),
       ),
       h(
@@ -409,8 +391,9 @@ function Skills() {
         h("div", { className: "eyebrow" }, "EXPERIENCE"),
         h("h3", null, "Tools and projects"),
         h("p", null, "Languages, databases and tools I've worked with."),
-        chips(resumeSkills),
-        ...allProjects.map(project =>
+        chips([...resumeSkills, "React", "Tailwind CSS"]),
+        h("a", { className: "textlink source-link", href: "#behind" }, "How I built this site ↓"),
+        ...projects.map(project =>
           h("div", { className: "focus-group", key: project.id },
             h("h4", null, h("a", {
               className: "entry",
@@ -435,7 +418,7 @@ function Skills() {
             "div",
             { className: "focus-group", key: group.title },
             h("h4", null, group.title),
-            h("p", null, group.description),
+
             chips(group.items),
           ),
         ),
@@ -528,6 +511,7 @@ function App() {
       h(Work),
       h(About),
       h(Skills),
+      h(BehindWebsite),
       h(Contact),
     ),
     h(Footer),

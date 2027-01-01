@@ -1121,3 +1121,81 @@ header {
   .contact-links { width: 100%; }
   .contact-links a { padding: 12px 6px; font-size: 13px; }
 }
+
+/* Section navigation and implementation notes */
+.nav {
+  position: sticky;
+  top: 0;
+  z-index: 12;
+}
+.nav.scrolled {
+  background: rgba(8, 19, 16, .96);
+  box-shadow: 0 0 0 1px var(--line);
+}
+.nav::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: -1px;
+  width: var(--tab-width, 0);
+  height: 2px;
+  transform: translateX(var(--tab-left, 0));
+  background: var(--lime);
+}
+.navlinks a[aria-current] { color: var(--lime); }
+html { scroll-padding-top: 84px; }
+.behind {
+  display: grid;
+  grid-template-columns: 1.2fr 1fr;
+  align-items: center;
+  gap: clamp(24px, 6vw, 94px);
+}
+.behind h2 {
+  font-size: clamp(32px, 4vw, 56px);
+  letter-spacing: -.05em;
+  line-height: 1.05;
+}
+.behind p {
+  color: var(--muted);
+  margin-top: 16px;
+  line-height: 1.65;
+}
+.art-size {
+  border-left: 2px solid var(--lime);
+  padding-left: clamp(16px, 3vw, 36px);
+}
+.art-size strong {
+  font: 600 clamp(23px, 3vw, 39px) "Space Grotesk", sans-serif;
+  color: var(--lime);
+  letter-spacing: -.05em;
+}
+.art-size p { font-size: 14px; }
+@media (max-width: 800px) {
+  .behind { grid-template-columns: 1fr; }
+}
+@media (max-width: 600px) {
+  .navlinks a:nth-child(2) { display: inline; }
+  .navlinks { gap: 10px; font-size: 12px; }
+  .nav-cta { padding: 10px; }
+  .skills-preview { display: none; }
+  html { scroll-padding-top: 70px; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .nav::after { transition: transform .25s, width .25s; }
+}
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .project { position: relative; }
+  .project:hover {
+    transform: perspective(1100px) translateY(-4px) rotateX(var(--pitch, 0deg)) rotateY(var(--turn, 0deg));
+  }
+  .project::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: radial-gradient(280px circle at var(--x, 50%) var(--y, 50%), #61efaa20, transparent);
+    opacity: 0;
+    transition: opacity .2s;
+  }
+  .project:hover::after { opacity: 1; }
+}
