@@ -5,41 +5,29 @@ const projects = [
   {
     id: "01",
     kind: "one",
-    label: "Machine learning / Web app",
-    mark: "ML",
+    label: "Predictive analytics",
     flow: ["Health inputs", "Trained model", "Prediction"],
+    shortcut: "Health analytics",
     title: "Multiple Disease Prediction",
     description:
-      "A Streamlit and Python application using trained models to explore predictions for diabetes, heart disease and Parkinson's disease.",
-    stack: ["Python", "Streamlit", "SVM", "Logistic regression"],
-    highlights: [
-      "Accepts user-provided health parameters",
-      "Predicts diabetes, heart disease and Parkinson's disease",
-      "Uses trained classification models",
-    ],
+      "The app takes health measurements and runs a classification model for diabetes, heart disease or Parkinson’s disease.",
   },
   {
     id: "02",
     kind: "two",
     label: "Web application / Management",
-    mark: "HM",
     flow: ["Room requests", "Student records", "Admin dashboard"],
+    shortcut: "Campus housing",
     title: "Hostel Management System",
     description:
-      "A web application for room requests and administration, including student records, complaints and payments.",
-    stack: ["PHP", "MySQL", "Apache", "phpMyAdmin"],
-    highlights: [
-      "Shows room availability and handles booking requests",
-      "Manages hostel details and student records",
-      "Tracks complaints and payments through an admin dashboard",
-    ],
+      "Students check room availability and submit requests. Hostel staff manage allocations, record payments and follow up on complaints.",
   },
 ];
 function BehindWebsite() {
   return h("section", { id: "behind", className: "wrap behind section" },
     h("div", null,
       h("h2", null, "Behind This Website"),
-      h("p", null, "I used React to filter projects and Tailwind CSS to adapt the grid to smaller screens. The portrait combines moving fabric layers, reflected light and smoke drawn on a canvas. It pauses when you scroll past it."),
+      h("p", null, "The portrait combines moving fabric layers, reflected light and smoke drawn on a canvas. It pauses when you scroll past it."),
       h("a", { className: "textlink source-link", href: "https://github.com/princemish/portfolio",
         target: "_blank", rel: "noopener noreferrer" }, "View source on GitHub ↗"),
     ),
@@ -52,51 +40,40 @@ function BehindWebsite() {
 }
 const skillGroups = [
   {
-    title: "Java & backend",
+    title: "Backend",
     category: "Backend & data",
     icon: "M3 4h18v6H3zM3 14h18v6H3zM6 7h1m-1 10h1",
     items: ["Java", "Spring Boot", "PHP"],
-    detail: "I used PHP to handle room requests and manage student records.",
-    link: ["Hostel Management System", "#project-02"],
   },
   {
-    title: "JavaScript & frontend",
+    title: "Frontend",
     category: "Frontend",
     icon: "M8 6l-6 6 6 6m8-12 6 6-6 6M14 3l-4 18",
-    items: ["HTML", "CSS", "React", "Tailwind CSS"],
-    detail: "I'm learning JavaScript. This portfolio uses React for project filters and Tailwind CSS for responsive layouts.",
-    link: ["Behind This Website", "#behind"],
+    items: ["JavaScript", "HTML", "CSS", "React", "Tailwind CSS"],
   },
   {
     title: "Relational databases",
     category: "Backend & data",
     icon: "M3 6a9 3.5 0 1 0 18 0 9 3.5 0 1 0-18 0M3 6v12a9 3.5 0 0 0 18 0V6M3 12a9 3.5 0 0 0 18 0",
     items: ["SQL", "MySQL", "PostgreSQL"],
-    detail: "I used MySQL for hostel records and completed PostgreSQL training through IIT Bombay’s Spoken Tutorial.",
   },
   {
-    title: "Python & machine learning",
+    title: "Data & ML",
     category: "Backend & data",
     icon: "M3 20V4m0 16h18M6 15l5-6 4 3 6-8M17 4h4v4",
     items: ["Python", "Streamlit", "SVM", "Logistic regression"],
-    detail: "I built a Streamlit interface that passes form inputs to trained classification models.",
-    link: ["Multiple Disease Prediction", "#project-01"],
   },
   {
     title: "Version control & hosting",
     category: "Tools",
     icon: "M6 8v8m0-8a3 3 0 1 0 0-6 3 3 0 1 0 0 6m0 14a3 3 0 1 0 0-6 3 3 0 1 0 0 6M9 18c8 0 9-4 9-9m0 0a3 3 0 1 0 0-6 3 3 0 1 0 0 6",
     items: ["Git", "GitHub", "GitHub Pages", "Apache"],
-    detail: "I track changes with Git and publish this site from the main branch on GitHub Pages.",
-    link: ["Portfolio source", "https://github.com/princemish/portfolio"],
   },
   {
     title: "API testing & delivery",
     category: "Tools",
     icon: "M12 2l8 3v7q0 6-8 10-8-4-8-10V5zM8 12l3 3 5-6",
-    goal: true,
     items: ["REST APIs", "Postman", "JUnit", "Docker", "GitHub Actions"],
-    detail: "My next goal is to connect React to a Spring Boot API, test it with Postman and JUnit, then automate deployment.",
   },
 ];
 /* Shared helpers render technology chips and section headings. */
@@ -116,7 +93,7 @@ const sectionHeading = (number, title, description) =>
       h("div", { className: "eyebrow" }, number),
       h("h2", null, title),
     ),
-    h("p", null, description),
+    description && h("p", null, description),
   );
 /* ProjectCard presents one project from the data above. */
 function ProjectCard({ project }) {
@@ -170,44 +147,11 @@ function ProjectCard({ project }) {
       ),
       h("h3", null, project.title),
       h("p", null, project.description),
-      h(
-        "div",
-        { className: "project-highlights" },
-        h("span", { className: "highlight-label" }, "Highlights"),
-        h(
-          "ul",
-          null,
-          project.highlights.map((highlight) =>
-            h("li", { key: highlight }, highlight),
-          ),
-        ),
-      ),
-      chips(project.stack),
+
     ),
   );
 }
 /* Page sections follow in display order: navigation, hero, work, about, skills, contact, footer. */
-/* Skills preview is available on hover and keyboard focus; the link still opens the full section. */
-function SkillsMenu() {
-  return h(
-    "div",
-    { className: "skills-menu" },
-    h("a", { href: "#skills" }, "Skills"),
-    h(
-      "div",
-      { className: "skills-preview", "aria-hidden": true },
-      h("span", { className: "preview-kicker" }, "CORE TECHNOLOGIES"),
-      h("p", null, "Java · Spring Boot · React · SQL · Git"),
-      h("span", { className: "preview-kicker" }, "PROJECT EXPERIENCE"),
-      h("p", null, "Tailwind CSS · PHP · MySQL · Python · Streamlit"),
-      h("span", { className: "preview-kicker" }, "CURRENTLY LEARNING"),
-      h("p", null, "JavaScript"),
-      h("span", { className: "preview-kicker" }, "LEARNING GOALS"),
-      h("p", null, "REST APIs · Postman · JUnit · Docker · GitHub Actions"),
-      h("span", { className: "preview-link" }, "Explore skills →"),
-    ),
-  );
-}
 function Header() {
   const header = React.useRef(null);
   React.useEffect(() => {
@@ -255,7 +199,7 @@ function Header() {
       { className: "navlinks", "aria-label": "Main navigation" },
       h("a", { href: "#work" }, "Work"),
       h("a", { href: "#about" }, "About"),
-      h(SkillsMenu),
+      h("div", null, h("a", { href: "#skills" }, "Skills")),
     ),
     h(
       "a",
@@ -276,11 +220,11 @@ function Hero() {
           h("a",{className:"button",href:"#work"},"Explore my work ↘"),
           h("a",{className:"button secondary",href:"Prince%20resume.pdf",target:"_blank",rel:"noopener"},"View resume ↗")))),
     h("section",{className:"wrap highlights"},
-      h("div",{className:"eyebrow"},"Selected projects"),
+      h("div",{className:"eyebrow"},"Project shortcuts"),
       h("div",{className:"grid gap-4 md:grid-cols-2"},
         projects.map((p,i)=>h("a",{key:p.id,className:"entry flex items-center gap-3",href:"#project-"+p.id},
           h("img",{src:"project"+i+".svg",alt:"",width:68,height:54}),
-          h("div",null,h("strong",null,p.title),h("small",null,p.stack.slice(0,2).reverse().join(" · "))),
+          h("strong",null,p.shortcut),
           h("span",{className:"ml-auto"},"↗"))))));
 }
 function Work() {
@@ -309,8 +253,8 @@ function Work() {
     { id: "work", className: "wrap section" },
     sectionHeading(
       "01 / SELECTED WORK",
-      "Ideas made real.",
-      "A selection of projects that bring together problem-solving, data and practical web development.",
+      "Projects.",
+
     ),
     h(
       "div",
@@ -359,18 +303,9 @@ function About() {
       h(
         "p",
         { className: "about-copy" },
-        "I completed my MCA at TIMSCDR in Mumbai in 2025. I like working on both sides of a web app. For my hostel project, that meant connecting a student’s room request to the dashboard where staff manage allocations.",
+        "I enjoy tracing a feature from the first click to the database. When I design a form, I think about what the person filling it out needs and how the team on the other side will use the information.",
       ),
-      h(
-        "a",
-        {
-          className: "textlink",
-          href: "Prince%20resume.pdf",
-          target: "_blank",
-          rel: "noopener",
-        },
-        "More in my resume ↗",
-      ),
+
     ),
     h(
       "div",
@@ -386,11 +321,11 @@ function About() {
         "div",
         { className: "detail" },
         h("small", null, "Certifications"),
-        h("h3", null, "Learning in practice"),
+        h("h3", null, "Technical credentials"),
         h(
           "p",
           null,
-          "PostgreSQL training — Spoken Tutorial, IIT Bombay. Java (Basic) — HackerRank.",
+          "PostgreSQL — IIT Bombay Spoken Tutorial · Java (Basic) — HackerRank",
         ),
       ),
       h(
@@ -408,7 +343,7 @@ function Skills() {
   const filters = ["All", "Frontend", "Backend & data", "Tools"];
   const visible = skillGroups.filter(group => active === "All" || group.category === active);
   return h("section", { id: "skills", className: "wrap section" },
-    sectionHeading("03 / TOOLKIT", "Tech & tools.", "My full-stack focus is Java and Spring Boot on the backend, with JavaScript and React on the frontend."),
+    sectionHeading("03 / TOOLKIT", "Tech & tools."),
     h("div", { className: "project-filters", role: "group", "aria-label": "Filter technologies" },
       filters.map(label => h("button", {
         key: label,
@@ -425,14 +360,8 @@ function Skills() {
           stroke: "currentColor", strokeWidth: 1.6, strokeLinecap: "round",
           strokeLinejoin: "round", "aria-hidden": true,
         }, h("path", { d: group.icon })),
-        group.goal && h("span", { className: "eyebrow" }, "Learning goals"),
         h("h3", null, group.title),
         chips(group.items),
-        h("p", null, group.detail),
-        group.link && h("a", {
-          className: group.link[1].startsWith("#project-") ? "entry" : "textlink",
-          href: group.link[1],
-        }, group.link[0] + " ↗"),
       )),
     ),
   );
@@ -443,7 +372,7 @@ function Contact() {
     { id: "contact", className: "wrap contact" },
     h("div", null,
       h("h2", null, "Let's talk."),
-      h("p", null, "I'm open to full-time software development roles."),
+      h("p", null, "For hiring enquiries, email me or connect on LinkedIn."),
     ),
     h("nav", { className: "contact-links", "aria-label": "Professional contact" },
       h("a", { className: "button", href: "mailto:pm7264947259@gmail.com" }, "Email me ↗"),
