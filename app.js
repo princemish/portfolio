@@ -5,6 +5,8 @@ const projects = [
   {
     id: "01",
     kind: "one",
+    stack: "Streamlit · Python",
+    implementation: "I trained the models in Google Colab. The form routes diabetes and Parkinson’s inputs to support vector machines and heart disease inputs to logistic regression.",
     label: "Predictive analytics",
     flow: ["Health inputs", "Trained model", "Prediction"],
     shortcut: "Health analytics",
@@ -15,6 +17,8 @@ const projects = [
   {
     id: "02",
     kind: "two",
+    stack: "PHP · MySQL",
+    implementation: "Apache serves the PHP forms. Registration creates a student record in MySQL that staff use to track room assignments and payments. I managed the tables with phpMyAdmin.",
     label: "Web application / Management",
     flow: ["Room requests", "Student records", "Admin dashboard"],
     shortcut: "Campus housing",
@@ -28,13 +32,12 @@ function BehindWebsite() {
     h("div", null,
       h("h2", null, "Behind This Website"),
       h("p", null, "The portrait combines moving fabric layers, reflected light and smoke drawn on a canvas. It pauses when you scroll past it."),
-      h("a", { className: "textlink source-link", href: "https://github.com/princemish/portfolio",
-        target: "_blank", rel: "noopener noreferrer" }, "View source on GitHub ↗"),
+
     ),
     h("div", { className: "art-size" },
       h("strong", null, "26.8 MB → 121 KB"),
       h("p", null, "Background download at 1080p after switching from a 5K PNG to responsive AVIF images."),
-      h("p", null, "The whole page transferred about 250 KB in a local test at 1440 × 900."),
+
     ),
   );
 }
@@ -77,11 +80,16 @@ const skillGroups = [
   },
 ];
 /* Shared helpers render technology chips and section headings. */
+const logos = new Set("apache css3 docker git github githubactions html5 java javascript junit mysql php postgresql postman python react spring streamlit tailwindcss".split(" "));
 const chips = (items) =>
   h(
     "div",
     { className: "chips" },
-    items.map((item) => h("span", { key: item }, item)),
+    items.map(item => {
+      const name = ({ HTML: "html5", CSS: "css3", "Spring Boot": "spring" })[item] || item.toLowerCase().replaceAll(" ", "");
+      return h("span", { key: item },
+        logos.has(name) && h("img", { src: "icons/" + name + ".png", alt: "", width: 22, height: 22, loading: "lazy", decoding: "async" }), item);
+    }),
   );
 const sectionHeading = (number, title, description) =>
   h(
@@ -143,10 +151,11 @@ function ProjectCard({ project }) {
       h(
         "div",
         { className: "project-meta" },
-        project.id + " / SELECTED PROJECT",
+        project.stack,
       ),
       h("h3", null, project.title),
       h("p", null, project.description),
+      h("details", null, h("summary", null, "How it works"), h("p", null, project.implementation)),
 
     ),
   );
@@ -218,7 +227,7 @@ function Hero() {
         h("p",{className:"lead"},"Full-stack developer · MCA graduate · Mumbai"),
         h("div",{className:"actions"},
           h("a",{className:"button",href:"#work"},"Explore my work ↘"),
-          h("a",{className:"button secondary",href:"Prince%20resume.pdf",target:"_blank",rel:"noopener"},"View resume ↗")))),
+          h("a",{className:"button secondary",onClick:openResume,href:"Prince%20resume.pdf",target:"_blank",rel:"noopener"},"View resume ↗")))),
     h("section",{className:"wrap highlights"},
       h("div",{className:"eyebrow"},"Project shortcuts"),
       h("div",{className:"grid gap-4 md:grid-cols-2"},
@@ -286,58 +295,90 @@ function Work() {
     ),
   );
 }
-function About() {
-  return h(
-    "section",
-    { id: "about", className: "wrap section about" },
-    h(
-      "div",
-      null,
-      h("div", { className: "eyebrow" }, "02 / ABOUT ME"),
-      h(
-        "h2",
-        null,
-        "Hi, I’m ",
-        h("span", { className: "accent" }, "Prince."),
-      ),
-      h(
-        "p",
-        { className: "about-copy" },
-        "I enjoy tracing a feature from the first click to the database. When I design a form, I think about what the person filling it out needs and how the team on the other side will use the information.",
-      ),
-
-    ),
-    h(
-      "div",
-      null,
-      h(
-        "div",
-        { className: "detail" },
-        h("small", null, "Education / 2025"),
-        h("h3", null, "Master of Computer Applications"),
-        h("p", null, "Mumbai University · TIMSCDR"),
-      ),
-      h(
-        "div",
-        { className: "detail" },
-        h("small", null, "Certifications"),
-        h("h3", null, "Technical credentials"),
-        h(
-          "p",
-          null,
-          "PostgreSQL — IIT Bombay Spoken Tutorial · Java (Basic) — HackerRank",
-        ),
-      ),
-      h(
-        "div",
-        { className: "detail" },
-        h("small", null, "Beyond code"),
-        h("h3", null, "Community & collaboration"),
-        h("p", null, "Student event organizing and volunteering with DLLE."),
-      ),
-    ),
-  );
+function openResume(event) {
+  const dialog = document.getElementById("resume");
+  if (!dialog.showModal) return;
+  event?.preventDefault();
+  dialog.querySelector("img").src = "resume-preview.png";
+  dialog.showModal();
+  dialog.scrollTop = 0;
 }
+
+function Resume() {
+  return h("dialog", { id: "resume", "aria-label": "Prince Mishra résumé" },
+    h("form", { method: "dialog" },
+      h("a", { href: "Prince%20resume.pdf", download: true }, "Download PDF ↓"),
+      h("button", null, "Close ×")),
+    h("img", { alt: "Prince Mishra’s résumé. Download the PDF for selectable text." }));
+}
+
+function Terminal() {
+  const [output, setOutput] = React.useState("Type help for commands");
+  const targets = { projects: "work", skills: "skills", contact: "contact", github: "activity" };
+  function run(event) {
+    event.preventDefault();
+    const input = event.currentTarget.elements.command;
+    const cmd = input.value.trim().toLowerCase();
+    input.value = "";
+    if (Object.hasOwn(targets, cmd)) {
+      location.hash = targets[cmd];
+      setOutput("→ " + cmd);
+    } else if (cmd === "resume") openResume();
+    else if (cmd === "whoami") setOutput("Prince Mishra · Full-stack developer");
+    else if (cmd === "clear") setOutput("");
+    else setOutput("whoami · projects · skills · github · resume · contact · clear");
+  }
+  return h("div", { className: "console-box" },
+    h("code", null, ["const available = rooms", "  .filter(room => room.beds > 0)", "  .map(room => room.id);"].map((line,i) =>
+      h("span", { key: line, style: { "--step": i } }, line))),
+    h("form", { onSubmit: run }, "$",
+      h("input", { name: "command", "aria-label": "Terminal command", placeholder: "help", autoComplete: "off", spellCheck: false }),
+      h("button", null, "Run ↵")),
+    h("output", { "aria-live": "polite" }, output));
+}
+
+function Journey() {
+  const entries = [
+    ["Education · 2025", "Master of Computer Applications", "University of Mumbai · TIMSCDR"],
+    ["HackerRank · 18 Mar 2025", "Java (Basic)", "View certificate ↗", "https://www.hackerrank.com/certificates/ac0d6b795a3b"],
+    ["IIT Bombay · Spoken Tutorial", "PostgreSQL RDBMS", "Request certificate ↗", "mailto:pm7264947259@gmail.com?subject=PostgreSQL%20certificate%20request"],
+    ["Community", "DLLE volunteer", "I helped organize events that brought students and alumni together."]
+  ];
+  return h("div", { className: "journey" }, entries.map(([label,title,body,url]) =>
+    h("details", { key: title },
+      h("summary", null, h("small", null, label), h("strong", null, title)),
+      url ? h("a", { href: url, target: "_blank", rel: "noopener" }, body) : h("p", null, body))));
+}
+
+function Activity() {
+  // Daily contributions from github.com/users/princemish/contributions, starting Dec 19.
+  const days = [0,2,0,0,0,0,0,0,0,7,0,0,3,6];
+  const [caption, setCaption] = React.useState("18 contributions · 19 Dec 2026 – 1 Jan 2027");
+  return h("section", { className: "wrap section activity", id: "activity" },
+    h("div", null, h("h2", null, "GitHub activity"),
+      h("a", { href: "https://github.com/princemish", target: "_blank", rel: "noopener" }, "@princemish ↗")),
+    h("div", null,
+      h("output", null, caption),
+      h("div", { className: "bars" }, days.map((count,i) => {
+        const label = (i === 13 ? "1 Jan 2027" : (19+i) + " Dec 2026") + " · " + count + " contributions";
+        return h("button", { key: i, "aria-label": label, onClick: () => setCaption(label),
+          onFocus: () => setCaption(label), onMouseEnter: () => setCaption(label),
+          style: { "--height": (4 + count * 8) + "px" } });
+      })),
+      h("nav", { "aria-label": "Public repositories" }, ["calculate","portfolio"].map(name =>
+        h("a", { key: name, href: "https://github.com/princemish/" + name, target: "_blank", rel: "noopener" }, name + " ↗")))));
+}
+
+function About() {
+  return h("section", { id: "about", className: "wrap section about" },
+    h("div", null,
+      h("div", { className: "eyebrow" }, "02 / ABOUT ME"),
+      h("h2", null, "How I ", h("span", { className: "accent" }, "work.")),
+      h("p", { className: "about-copy" }, "I trace a feature from the first click to the database. For a room request, that means thinking about what a student sees and what staff need to make an allocation."),
+      h(Terminal)),
+    h(Journey));
+}
+
 function Skills() {
   const [active, setActive] = React.useState("All");
   const filters = ["All", "Frontend", "Backend & data", "Tools"];
@@ -372,12 +413,12 @@ function Contact() {
     { id: "contact", className: "wrap contact" },
     h("div", null,
       h("h2", null, "Let's talk."),
-      h("p", null, "For hiring enquiries, email me or connect on LinkedIn."),
+
     ),
     h("nav", { className: "contact-links", "aria-label": "Professional contact" },
       h("a", { className: "button", href: "mailto:pm7264947259@gmail.com" }, "Email me ↗"),
-      ...socialLinks.filter(profile => ["LinkedIn", "GitHub"].includes(profile.label)).map(profileLink),
-      h("a", { className: "button", href: "Prince%20resume.pdf", target: "_blank", rel: "noopener" }, "Résumé ↗"),
+      ...socialLinks.filter(profile => profile.label === "LinkedIn").map(profileLink),
+
     ),
   );
 }
@@ -451,10 +492,12 @@ function App() {
       h(Work),
       h(About),
       h(Skills),
+      h(Activity),
       h(BehindWebsite),
       h(Contact),
     ),
     h(Footer),
+    h(Resume),
   );
 }
 ReactDOM.createRoot(document.getElementById("root")).render(h(App));
