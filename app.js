@@ -35,6 +35,18 @@ const projects = [
     ],
   },
 ];
+const portfolio = {
+  id: "03",
+  title: "Developer Portfolio",
+  description: "I built this site with React components and Tailwind utilities for the responsive project grid. The Doctor Doom portrait uses layered CSS transforms and canvas smoke.",
+  stack: ["React", "Tailwind CSS", "Canvas", "GitHub Pages"],
+  highlights: [
+    "The animation pauses when the portrait leaves the viewport.",
+    "Responsive AVIF images reduced the background download from 26.8 MB to 121 KB in a 1080p test.",
+    "The full page transferred about 249 KB in a local cold-load test at 1440 × 900.",
+  ],
+};
+const allProjects = [...projects, portfolio];
 const resumeSkills = [
   "Java",
   "Spring Boot",
@@ -60,9 +72,8 @@ const focusGroups = [
       "JavaScript & DOM",
       "Async JS & fetch",
       "TypeScript",
-      "React, hooks & routing",
+      "Advanced React patterns",
       "Next.js & SSR",
-      "Tailwind CSS",
     ],
   },
   {
@@ -141,7 +152,7 @@ function ProjectCard({ project }) {
   return h(
     "article",
     { className: "project", id:"project-"+project.id },
-    h(
+    project !== portfolio && h(
       "div",
       { className: "preview " + project.kind, "aria-hidden": true },
       h("span", { className: "preview-tag" }, project.label),
@@ -187,6 +198,12 @@ function ProjectCard({ project }) {
         ),
       ),
       chips(project.stack),
+      project === portfolio && h("a", {
+        className: "textlink source-link",
+        href: "https://github.com/princemish/portfolio",
+        target: "_blank",
+        rel: "noopener noreferrer",
+      }, "View source on GitHub ↗"),
     ),
   );
 }
@@ -203,9 +220,9 @@ function SkillsMenu() {
       h("span", { className: "preview-kicker" }, "ON MY RESUME"),
       h("p", null, resumeSkills.join(" · ")),
       h("span", { className: "preview-kicker" }, "PROJECT EXPERIENCE"),
-      h("p", null, "AI / Machine learning · Python"),
+      h("p", null, "Python · PHP · React · Tailwind CSS"),
       h("span", { className: "preview-kicker" }, "AREAS TO EXPLORE"),
-      h("p", null, "React · Node.js · LLM APIs · RAG"),
+      h("p", null, "Node.js · LLM APIs · RAG"),
       h("span", { className: "preview-link" }, "Explore skills →"),
     ),
   );
@@ -239,9 +256,9 @@ function Hero() {
   return h(React.Fragment,null,
     h("section",{className:"wrap hero"},
       h("div",null,
-        h("div",{className:"status"},"Available for work"),
+        h("div",{className:"status"},"Open to full-time roles"),
         h("h1",null,"Prince ",h("em",null,"Mishra.")),
-        h("p",{className:"lead"},"Full-stack developer in Mumbai"),
+        h("p",{className:"lead"},"Full-stack developer · MCA graduate · Mumbai"),
         h("div",{className:"actions"},
           h("a",{className:"button",href:"#work"},"Explore my work ↘"),
           h("a",{className:"button secondary",href:"Prince%20resume.pdf",target:"_blank",rel:"noopener"},"View resume ↗")))),
@@ -257,7 +274,7 @@ function Work() {
   const [filter, setFilter] = React.useState("all");
   React.useEffect(() => {
     const reveal = e => {
-      const link = e.target.closest(".entry");
+      const link = e.target.closest("a.entry");
       if (!link) return;
       setFilter("all");
       requestAnimationFrame(()=>document.getElementById(link.hash.slice(1))?.scrollIntoView());
@@ -269,11 +286,12 @@ function Work() {
     { id: "all", label: "All work" },
     { id: "01", label: "AI / ML" },
     { id: "02", label: "Management" },
+    { id: "03", label: "Frontend" },
   ];
   const visibleProjects =
     filter === "all"
-      ? projects
-      : projects.filter((project) => project.id === filter);
+      ? allProjects
+      : allProjects.filter((project) => project.id === filter);
   return h(
     "section",
     { id: "work", className: "wrap section" },
@@ -379,8 +397,8 @@ function Skills() {
     { id: "skills", className: "wrap section" },
     sectionHeading(
       "03 / TOOLKIT",
-      "Always learning.",
-      "A foundation from my resume, alongside areas of focus for the wider full-stack journey.",
+      "Skills in practice.",
+      "Technologies I use in projects and topics I am exploring.",
     ),
     h(
       "div",
@@ -388,14 +406,18 @@ function Skills() {
       h(
         "div",
         { className: "skill-box" },
-        h("div", { className: "eyebrow" }, "FOUNDATION"),
-        h("h3", null, "Skills on my resume"),
+        h("div", { className: "eyebrow" }, "EXPERIENCE"),
+        h("h3", null, "Tools and projects"),
         h("p", null, "Languages, databases and tools I've worked with."),
         chips(resumeSkills),
-        h(
-          "p",
-          { className: "skill-note" },
-          "AI / machine learning: explored through the Multiple Disease Prediction project using Python, SVM and logistic regression.",
+        ...allProjects.map(project =>
+          h("div", { className: "focus-group", key: project.id },
+            h("h4", null, h("a", {
+              className: "entry",
+              href: "#project-" + project.id,
+            }, project.title + " ↗")),
+            h("p", null, project.stack.join(" · ")),
+          ),
         ),
       ),
       h(
@@ -425,71 +447,26 @@ function Contact() {
   return h(
     "section",
     { id: "contact", className: "wrap contact" },
-    h(
-      "div",
-      null,
-      h("div", { className: "eyebrow" }, "04 / LET'S CONNECT"),
-      h("h2", null, "Have an idea? ", h("br"), "Let's talk."),
-      h(
-        "p",
-        null,
-        "I'm open to full-time software opportunities and conversations about building useful things.",
-      ),
+    h("div", null,
+      h("h2", null, "Let's talk."),
+      h("p", null, "I'm open to full-time software development roles."),
     ),
-    h(
-      "a",
-      { className: "button", href: "mailto:pm7264947259@gmail.com" },
-      "Email me",
-      " ↗",
+    h("nav", { className: "contact-links", "aria-label": "Professional contact" },
+      h("a", { className: "button", href: "mailto:pm7264947259@gmail.com" }, "Email me ↗"),
+      ...socialLinks.filter(profile => ["LinkedIn", "GitHub"].includes(profile.label)).map(profileLink),
+      h("a", { className: "button", href: "Prince%20resume.pdf", target: "_blank", rel: "noopener" }, "Résumé ↗"),
     ),
   );
 }
-/* Set this to the owner's Buy Me a Coffee profile URL when available. */
-const coffeeUrl = "https://buymeacoffee.com/princemishra";
-function Support() {
-  return h(
-    "section",
-    { className: "wrap support" },
-    h("div", { className: "support-icon", "aria-hidden": true }, "☕"),
-    h(
-      "div",
-      null,
-      h("span", { className: "eyebrow" }, "A LITTLE SUPPORT"),
-      h("h3", null, "Buy me a coffee"),
-      h("p", null, "Enjoy my work? You can support what I build."),
-    ),
-    coffeeUrl
-      ? h(
-          "a",
-          {
-            className: "support-link",
-            href: coffeeUrl,
-            target: "_blank",
-            rel: "noopener noreferrer",
-          },
-          "Buy me a coffee ↗",
-        )
-      : h("span", { className: "support-pending" }, "Link coming soon"),
-  );
+function profileLink({ label, href }) {
+  return h("a", { key: label, href, target: "_blank", rel: "noopener noreferrer" }, label + " ↗");
 }
 function Footer() {
-  return h(
-    "footer",
-    { className: "wrap footer" },
-    h(
-      "span",
-      null,
-      "© " + new Date().getFullYear() + " Prince Mishra. Built with curiosity.",
-    ),
-    h(
-      "div",
-      { className: "footer-links" },
-      h("a", { href: "mailto:pm7264947259@gmail.com" }, "Email"),
-      h(
-        "a",
-        { href: "Prince%20resume.pdf", target: "_blank", rel: "noopener" },
-        "Resume ↗",
-      ),
+  return h("footer", { className: "wrap footer" },
+    h("span", null, "© " + new Date().getFullYear() + " Prince Mishra"),
+    h("nav", { className: "footer-links", "aria-label": "More links" },
+      ...socialLinks.filter(profile => ["Instagram", "X"].includes(profile.label)).map(profileLink),
+      profileLink({ label: "Buy me a coffee", href: "https://buymeacoffee.com/princemishra" }),
       h("a", { href: "#top" }, "Back to top ↑"),
     ),
   );
@@ -517,35 +494,6 @@ const socialLinks = [
     href: "https://github.com/princemish",
   },
 ];
-function SocialLinks() {
-  return h(
-    "section",
-    { className: "wrap socials" },
-    h("div", { className: "eyebrow" }, "CONNECT ELSEWHERE"),
-    h(
-      "nav",
-      { className: "social-links", "aria-label": "Social profiles" },
-      socialLinks.map(({ label, handle, href }) =>
-        h(
-          "a",
-          { key: label, href, target: "_blank", rel: "noopener noreferrer" },
-          h(
-            "span",
-            { className: "social-mark", "aria-hidden": true },
-            { LinkedIn: "in", Instagram: "IG", X: "X", GitHub: "GH" }[label],
-          ),
-          h(
-            "span",
-            { className: "social-copy" },
-            h("strong", null, label),
-            h("small", null, handle),
-          ),
-          h("span", { className: "social-arrow", "aria-hidden": true }, "↗"),
-        ),
-      ),
-    ),
-  );
-}
 /* A slim guide tracks reading progress without affecting navigation. */ function ReadingProgress() {
   const [progress, setProgress] = React.useState(0);
   React.useEffect(() => {
@@ -581,8 +529,6 @@ function App() {
       h(About),
       h(Skills),
       h(Contact),
-      h(SocialLinks),
-      h(Support),
     ),
     h(Footer),
   );
