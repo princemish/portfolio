@@ -176,6 +176,10 @@ function ProjectCard({ project }) {
       h("p", null, project.description),
       h("div", { className: "step-note", "aria-live": "polite" },
         h("small", null, "Step 0" + (stepIndex + 1)), h("p", null, project.notes[stepIndex])),
+      h("a", { className: "textlink source-link", target: "_blank", rel: "noopener",
+        href: "https://github.com/princemish/portfolio/blob/main/docs/" +
+          (project.id === "01" ? "prediction.md" : "hostel.md") },
+        project.id === "01" ? "Model selection notes ↗" : "Room allocation notes ↗"),
 
     ),
   );
