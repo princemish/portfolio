@@ -415,31 +415,6 @@ function CopyEmail() {
       "aria-label": "Email address", autoFocus: true, onFocus: e => e.target.select() }));
 }
 
-function Terminal() {
-  const [output, setOutput] = React.useState("Type help for commands");
-  const targets = destinations;
-  function run(event) {
-    event.preventDefault();
-    const input = event.currentTarget.elements.command;
-    const cmd = input.value.trim().toLowerCase();
-    input.value = "";
-    if (Object.hasOwn(targets, cmd)) {
-      navigateTo(targets[cmd]);
-      setOutput("→ " + cmd);
-    } else if (cmd === "resume") openResume();
-    else if (cmd === "whoami") setOutput("Prince Mishra · Full-stack developer");
-    else if (cmd === "clear") setOutput("");
-    else setOutput("whoami · projects · skills · github · resume · contact · clear");
-  }
-  return h("div", { className: "console-box" },
-    h("code", null, ["const available = rooms", "  .filter(room => room.beds > 0)", "  .map(room => room.id);"].map((line,i) =>
-      h("span", { key: line, style: { "--step": i } }, line))),
-    h("form", { onSubmit: run }, "$",
-      h("input", { name: "command", "aria-label": "Terminal command", placeholder: "help", autoComplete: "off", spellCheck: false }),
-      h("button", null, "Run ↵")),
-    h("output", { "aria-live": "polite" }, output));
-}
-
 function Journey() {
   const entries = [
     ["Education · 2025", "Master of Computer Applications", "University of Mumbai · TIMSCDR"],
@@ -528,12 +503,28 @@ function Activity() {
 }
 
 function About() {
+  const workflow = [
+    ["Understand & plan", "Identify the user’s problem and break it into smaller requirements."],
+    ["Design the flow", "Plan the screens, data model and application logic together."],
+    ["Build the features", "Connect the user interface, backend logic and database in manageable steps."],
+    ["Test & improve", "Check expected results, handle edge cases and refine the implementation."]
+  ];
   return h("section", { id: "about", className: "wrap section about" },
     h("div", null,
       h("div", { className: "eyebrow" }, "02 / ABOUT ME"),
       h("h2", null, "How I ", h("span", { className: "accent" }, "work.")),
-      h("p", { className: "about-copy" }, "I start with a question a user needs answered. For a student choosing a room, it’s “Which rooms still have a bed?” That question shapes the query and the choices on screen."),
-      h(Terminal)),
+      h("p", { className: "about-copy" }, "I start with the problem a user needs solved. In my Hostel Management System, room availability shaped the student forms, database records and allocation workflow."),
+      h("div", { className: "console-box", style: { font: "inherit" } },
+        h("ul", { role: "list", style: { listStyle: "none", margin: 0, padding: 0 } },
+          workflow.map(([title, description], index) =>
+            h("li", { key: title, style: {
+              padding: index === 0 ? "0 0 13px" : "13px 0",
+              borderTop: index ? "1px solid var(--line)" : "none"
+            } },
+              h("strong", { className: "accent", style: { display: "block", fontSize: "0.96rem", marginBottom: "4px" } }, title),
+              h("p", { style: { margin: 0, color: "var(--muted)", fontSize: "0.9rem", lineHeight: 1.55 } }, description)))),
+        h("a", { className: "textlink", href: "#project-02", style: { display: "inline-block", marginTop: "8px", color: "var(--lime)", fontSize: "0.9rem", textDecoration: "underline", textUnderlineOffset: "4px" } },
+          "Explore the hostel project ↑"))),
     h(Journey));
 }
 
